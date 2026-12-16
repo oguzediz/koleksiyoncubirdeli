@@ -1,0 +1,392 @@
+/* === MODALLAR, ESER FORMU, EMOJİ SEÇİCİ VE BİLDİRİMLER === */
+.overlay {
+    position: fixed;
+    top: 0; left: 0;
+    width: 100%; height: 100%;
+    background: rgba(0, 0, 0, 0.85);
+    backdrop-filter: blur(5px);
+    display: none;
+    z-index: 999;
+}
+.overlay.show { display: block; }
+
+.modal {
+    display: none;
+    position: fixed;
+    top: 50%; left: 50%;
+    transform: translate(-50%, -50%);
+    background: var(--modal-bg);
+    border-radius: 20px;
+    border: 1px solid var(--border-color);
+    z-index: 1001;
+    box-shadow: 0 30px 60px rgba(0, 0, 0, 0.8);
+    overflow-y: auto;
+    max-width: 92vw;
+    max-height: 88vh;
+}
+.modal.show { display: block; }
+.modal-header {
+    display: flex;
+    justify-content: space-between;
+    align-items: center;
+    margin-bottom: 25px;
+    padding-bottom: 10px;
+    border-bottom: 1px solid var(--border-color);
+}
+
+#addModal {
+    width: 950px;
+    height: 680px;
+    padding: 0;
+    overflow: hidden;
+    resize: both;
+    min-width: 600px;
+    min-height: 400px;
+}
+#addModal.show { display: flex; flex-direction: row; }
+.floating-emoji-btn:hover { transform: scale(1.1); color: white !important; }
+
+.modal-sidebar {
+    width: 240px;
+    background: #111;
+    border-right: 1px solid var(--border-color);
+    padding: 20px;
+    display: flex;
+    flex-direction: column;
+    overflow-y: auto;
+    flex-shrink: 0;
+}
+.modal-body { flex: 1; min-width: 0; padding: 30px 40px; overflow-y: auto; position: relative; background: var(--modal-bg); }
+
+.tab-btn {
+    padding: 12px;
+    margin-bottom: 8px;
+    border-radius: 12px;
+    cursor: pointer;
+    color: var(--text-muted);
+    display: flex;
+    align-items: center;
+    gap: 10px;
+    transition: 0.2s;
+    font-weight: 600;
+    font-size: 14px;
+    border: 1px solid transparent;
+}
+.tab-btn:hover { background: var(--hover-bg); color: white; }
+.tab-btn.active { background: rgba(var(--accent-rgb), 0.15); color: var(--accent-color); border-color: rgba(var(--accent-rgb), 0.3); }
+
+.form-row { display: flex; gap: 15px; margin-bottom: 15px; flex-wrap: wrap; }
+.form-group { flex: 1; min-width: 150px; margin-bottom: 15px; }
+.form-group label { display: block; font-size: 12px; font-weight: 700; color: var(--text-muted); margin-bottom: 8px; text-transform: uppercase; }
+.form-group input, .form-group select, .form-group textarea {
+    width: 100%;
+    padding: 12px;
+    background: var(--input-bg);
+    border: 1px solid var(--border-color);
+    border-radius: 10px;
+    color: white;
+    outline: none;
+    font-size: 14px;
+    transition: 0.2s;
+}
+.form-group input:focus, .form-group select:focus, .form-group textarea:focus { border-color: var(--accent-color); }
+
+.existing-img-preview { display: flex; gap: 10px; margin-top: 10px; flex-wrap: wrap; }
+.existing-img-preview .img-box { position: relative; width: 60px; height: 60px; }
+.existing-img-preview img { width: 100%; height: 100%; object-fit: cover; border-radius: 8px; border: 1px solid var(--border-color); }
+.existing-img-preview .img-box.pending img { border: 2px dashed #ffa500; opacity: 0.8; }
+.existing-img-preview .del-icon { position: absolute; top: -5px; right: -5px; background: var(--bg-color); border-radius: 50%; font-size: 14px; cursor: pointer; }
+
+.module-toolbar {
+    display: none;
+    gap: 10px;
+    margin-bottom: 25px;
+    flex-wrap: wrap;
+    background: rgba(255, 255, 255, 0.03);
+    padding: 15px;
+    border-radius: 12px;
+    border: 1px dashed var(--border-color);
+    align-items: center;
+}
+.mod-title {
+    width: 100%;
+    font-size: 11px;
+    font-weight: 800;
+    color: var(--accent-color);
+    margin-bottom: 5px;
+    text-transform: uppercase;
+    letter-spacing: 1px;
+    display: flex;
+    justify-content: space-between;
+    align-items: center;
+    gap: 8px;
+    flex-wrap: wrap;
+}
+.mod-btn {
+    background: var(--input-bg);
+    border: 1px solid var(--border-color);
+    color: var(--text-main);
+    padding: 8px 12px;
+    border-radius: 8px;
+    cursor: pointer;
+    font-size: 12px;
+    font-weight: 600;
+    transition: 0.2s;
+    display: flex;
+    align-items: center;
+    gap: 5px;
+}
+.mod-btn:hover { border-color: var(--text-muted); background: var(--hover-bg); }
+.mod-btn.added { opacity: 0.5; cursor: not-allowed; border-color: var(--accent-color); color: var(--accent-color); }
+
+.cast-builder { background: var(--sidebar-bg); padding: 15px; border-radius: 12px; border: 1px solid var(--border-color); margin-bottom: 15px; }
+.cast-input-row { display: flex; gap: 10px; align-items: center; flex-wrap: wrap; }
+.cast-name-input { flex: 1 1 160px; min-width: 0; padding: 10px; border-radius: 8px; background: var(--bg-color); border: 1px solid var(--border-color); color: white; font-size: 13px; outline: none; }
+.cast-name-input:focus { border-color: var(--accent-color); }
+.cast-role-select { flex: 0 1 130px; padding: 10px; border-radius: 8px; background: var(--bg-color); border: 1px solid var(--border-color); color: white; font-size: 13px; outline: none; }
+.cast-file-input { flex: 1 1 150px; min-width: 0; font-size: 11.5px; color: var(--text-muted); }
+.cast-file-input::file-selector-button { padding: 5px 10px; margin-right: 8px; font-size: 11px; }
+.cast-add-btn { padding: 10px 16px; border-radius: 8px; background: var(--accent-color); border: none; color: #17130d; font-weight: 800; font-size: 13px; cursor: pointer; flex-shrink: 0; }
+.cast-add-btn:hover { filter: brightness(1.1); }
+
+/* --- KATEGORİ YÖNETİMİ MODALI (KAYDIRMA ÇUBUĞU KÖŞELERDEN SIZMAZ) --- */
+.cat-modal {
+    width: 660px;
+    max-width: 92vw;
+    max-height: 86vh;
+    max-height: 86dvh;
+    padding: 28px 30px;
+    overflow: hidden;
+}
+.cat-modal.show {
+    display: flex;
+    flex-direction: column;
+}
+.cat-modal .modal-header {
+    flex-shrink: 0;
+    margin-bottom: 18px;
+}
+.cat-man-list {
+    flex: 1;
+    min-height: 0;
+    overflow-y: auto;
+    padding-right: 8px;
+    margin-bottom: 16px;
+}
+.cat-modal .submit-btn {
+    flex-shrink: 0;
+    margin-top: 0;
+}
+.cast-chip {
+    display: inline-flex;
+    align-items: center;
+    background: var(--bg-color);
+    border: 1px solid var(--border-color);
+    padding: 5px 15px 5px 5px;
+    border-radius: 30px;
+    margin: 5px 5px 0 0;
+    gap: 10px;
+}
+.cast-chip img { width: 30px; height: 30px; border-radius: 50%; object-fit: cover; }
+.cast-chip-info { display: flex; flex-direction: column; }
+.cast-chip-name { font-size: 12px; font-weight: bold; }
+.cast-chip-role { font-size: 10px; color: var(--text-muted); }
+.cast-chip-actions { display: flex; gap: 8px; margin-left: 5px; }
+.cast-chip-edit { color: var(--accent-color); cursor: pointer; font-size: 11px; }
+.cast-chip-del { color: var(--danger-color); cursor: pointer; font-size: 11px; }
+
+.dynamic-fields-title {
+    font-size: 13px;
+    font-weight: 800;
+    margin: 20px 0 10px 0;
+    display: flex;
+    justify-content: space-between;
+    align-items: center;
+    border-top: 1px solid var(--border-color);
+    padding-top: 20px;
+}
+.field-row {
+    display: flex;
+    gap: 10px;
+    margin-bottom: 10px;
+    align-items: center;
+    background: var(--sidebar-bg);
+    padding: 8px;
+    border-radius: 8px;
+    border: 1px dashed var(--border-color);
+    flex-wrap: wrap;
+}
+.field-row input {
+    flex: 1;
+    min-width: 120px;
+    padding: 8px;
+    font-size: 13px;
+    background: var(--input-bg);
+    border: 1px solid var(--border-color);
+    color: white;
+    border-radius: 6px;
+    outline: none;
+}
+.field-row input:focus { border-color: var(--accent-color); }
+.field-row input[type="file"] { padding: 5px 8px !important; font-size: 11.5px; }
+.field-row input[type="file"]::file-selector-button { padding: 4px 10px; margin-right: 8px; font-size: 11px; }
+.remove-field-btn { color: var(--danger-color); cursor: pointer; padding: 5px; font-size: 14px; }
+.f-img-preview { display: flex; align-items: center; justify-content: center; }
+
+.submit-btn {
+    width: 100%;
+    padding: 15px;
+    background: var(--text-main);
+    color: #000;
+    border: none;
+    border-radius: 12px;
+    font-weight: 800;
+    cursor: pointer;
+    margin-top: 20px;
+    transition: 0.2s;
+    font-size: 16px;
+}
+.submit-btn:hover { background: #fff; transform: translateY(-2px); }
+
+.action-icon-btn {
+    background: var(--hover-bg);
+    border: none;
+    color: var(--text-main);
+    padding: 6px 10px;
+    border-radius: 6px;
+    cursor: pointer;
+    font-size: 12px;
+    margin-right: 5px;
+    transition: 0.2s;
+}
+.action-icon-btn:hover { background: #333; color: white; }
+
+/* --- EMOJİ SEÇİCİ --- */
+.emoji-picker-container {
+    position: absolute;
+    top: 50px;
+    right: 65px;
+    z-index: 9999;
+    box-shadow: 0 10px 30px rgba(0, 0, 0, 0.8);
+    border-radius: 12px;
+    background: var(--modal-bg);
+    border: 1px solid var(--border-color);
+    overflow: hidden;
+    flex-direction: column;
+    width: 340px;
+    max-width: calc(100% - 24px);
+    height: 420px;
+    font-family: var(--font-ui);
+}
+.emoji-tab-btn {
+    background: none;
+    border: none;
+    padding: 10px;
+    font-size: 18px;
+    cursor: pointer;
+    color: var(--text-muted);
+    outline: none;
+    transition: 0.2s;
+    border-bottom: 2px solid transparent;
+}
+.emoji-tab-btn:hover { color: white; }
+.emoji-tab-btn.active { border-bottom: 2px solid var(--accent-color) !important; color: var(--accent-color) !important; }
+.custom-emoji-item {
+    position: relative;
+    display: flex;
+    align-items: center;
+    justify-content: center;
+    width: 36px; height: 36px;
+    font-size: 24px;
+    cursor: pointer;
+    user-select: none;
+    border-radius: 6px;
+    transition: background 0.15s, transform 0.1s;
+}
+.custom-emoji-item:hover { background: rgba(255, 255, 255, 0.1); transform: scale(1.1); }
+.custom-emoji-item.delete-mode::after {
+    content: "×";
+    position: absolute;
+    top: -4px; right: -4px;
+    width: 14px; height: 14px;
+    background: var(--danger-color);
+    color: white;
+    font-size: 10px;
+    font-weight: bold;
+    border-radius: 50%;
+    display: flex;
+    align-items: center;
+    justify-content: center;
+    box-shadow: 0 0 4px rgba(0, 0, 0, 0.5);
+}
+
+/* --- TOAST BİLDİRİMLERİ --- */
+.toast-container {
+    position: fixed;
+    bottom: 24px; right: 24px;
+    z-index: 10000;
+    display: flex;
+    flex-direction: column;
+    gap: 10px;
+    pointer-events: none;
+    max-width: calc(100vw - 32px);
+}
+.toast-item {
+    display: flex;
+    align-items: center;
+    gap: 10px;
+    padding: 12px 18px;
+    border-radius: 12px;
+    background: var(--modal-bg);
+    border: 1px solid rgba(var(--accent-rgb), 0.45);
+    color: var(--text-main);
+    font-size: 13.5px;
+    font-weight: 600;
+    box-shadow: 0 14px 36px rgba(0, 0, 0, 0.65);
+    animation: toastIn 0.22s ease;
+}
+.toast-item.toast-error { border-color: rgba(var(--danger-rgb), 0.65); }
+.toast-item i { color: var(--accent-color); flex-shrink: 0; }
+.toast-item.toast-error i { color: var(--danger-color); }
+@keyframes toastIn { from { opacity: 0; transform: translateY(10px); } to { opacity: 1; transform: translateY(0); } }
+
+/* --- MOBİL MODAL UYUMU --- */
+@media (max-width: 780px) {
+    #addModal {
+        width: 95vw;
+        min-width: 0;
+        min-height: 0;
+        height: 92vh;
+        height: 92dvh;
+        max-height: 92dvh;
+        resize: none;
+    }
+    #addModal.show { flex-direction: column; }
+    .modal-sidebar {
+        width: 100%;
+        flex-direction: row;
+        flex-wrap: wrap;
+        overflow-y: visible;
+        padding: 12px;
+        border-right: none;
+        border-bottom: 1px solid var(--border-color);
+        gap: 6px;
+    }
+    .modal-sidebar .tab-btn { flex: 1 1 auto; justify-content: center; margin-bottom: 0; padding: 8px 10px; font-size: 12.5px; white-space: nowrap; }
+    .modal-body { padding: 18px; }
+    .emoji-picker-container {
+        left: 12px;
+        right: 12px;
+        top: 54px;
+        width: auto;
+        max-width: none;
+        height: 350px;
+    }
+    .emoji-tab-btn { flex: 1; padding: 8px 2px !important; font-size: 16px !important; }
+    .cast-name-input { flex: 1 1 100%; }
+    .cast-role-select { flex: 1 1 45%; }
+    .cast-file-input { flex: 1 1 45%; }
+    .cast-add-btn { width: 100%; }
+    .modal:not(#addModal):not(#adminModal) { width: 92vw !important; padding: 22px !important; }
+    .toast-container { bottom: 14px; right: 14px; left: 14px; }
+}
