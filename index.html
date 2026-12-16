@@ -8,7 +8,11 @@
     <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
     <link href="https://fonts.googleapis.com/css2?family=Fraunces:opsz,wght@9..144,400;9..144,600;9..144,700;9..144,900&family=Inter:wght@400;500;600;700;800&family=IBM+Plex+Mono:wght@400;500&display=swap" rel="stylesheet">
     <link rel="stylesheet" href="https://cdnjs.cloudflare.com/ajax/libs/font-awesome/6.4.0/css/all.min.css">
-    <link rel="stylesheet" href="style.css">
+    <link rel="stylesheet" href="styles/tokens.css">
+    <link rel="stylesheet" href="styles/layout.css">
+    <link rel="stylesheet" href="styles/gallery.css">
+    <link rel="stylesheet" href="styles/modals.css">
+    <link rel="stylesheet" href="styles/admin.css">
 </head>
 <body>
     <div class="overlay" id="globalOverlay" onclick="window.closeAll()"></div>
@@ -22,7 +26,11 @@
         <div class="sidebar-header">
             <div id="brandLogoContainer" onclick="window.handleLogoClick()">
                 <div id="logoPlaceholder"><i class="fa-solid fa-image"></i> <span class="cat-text-name">Koleksiyon</span></div>
-                <img id="brandLogoImg" src="" alt="Site Logosu" style="display:none; max-width: 100%; max-height: 50px; object-fit: contain;">
+                <img id="brandLogoImg" src="" alt="Site Logosu">
+                <div id="brandTextStack" class="brand-text-stack">
+                    <span class="brand-name-main" id="brandNameMain">Koleksiyoncubirdeli</span>
+                    <span class="brand-name-sub">Koleksiyon Arşivi</span>
+                </div>
             </div>
             <input type="file" id="logoInput" accept="image/*" style="display:none" onchange="window.uploadLogo(event)">
             <button class="sidebar-collapse-btn" onclick="window.toggleSidebar()" title="Kenar Çubuğunu Daralt/Genişlet"><i class="fa-solid fa-angles-left"></i></button>
@@ -46,9 +54,9 @@
 
     <div class="main-content">
         <div class="top-bar">
-            <div style="display:flex; align-items:center; gap:10px; min-width:0;">
-                <button class="view-btn" id="sidebarToggleBtn" style="margin-right:5px; font-size:18px;" onclick="window.toggleSidebar()"><i class="fa-solid fa-indent"></i></button>
-                <h2 id="viewTitle" style="font-size: 18px; font-weight: 700;">Tüm Arşiv</h2>
+            <div class="top-bar-title-group">
+                <button class="view-btn" id="sidebarToggleBtn" style="margin-right:4px; font-size:18px;" onclick="window.toggleSidebar()"><i class="fa-solid fa-indent"></i></button>
+                <h2 id="viewTitle">Tüm Arşiv</h2>
                 <span id="itemCountBadge" class="item-count-badge" style="display:none;"></span>
             </div>
             <div class="search-area">
@@ -95,7 +103,7 @@
             <i class="fa-solid fa-xmark" style="position:absolute; top:20px; right:25px; cursor:pointer; font-size:24px; color:var(--text-muted); z-index:100;" onclick="window.closeAll()"></i>
             <button id="emojiToggleBtn" onclick="window.toggleEmojiPicker(event)" class="floating-emoji-btn" title="Emoji Ekle" style="position:absolute; top:16px; right:65px; background:none; border:none; color:var(--accent-color); font-size:24px; cursor:pointer; z-index:100; transition:0.2s;"><i class="fa-regular fa-face-smile"></i></button>
             
-            <div id="emojiPickerContainer" style="display:none; position:absolute; top:50px; right:65px; z-index:9999; box-shadow: 0 10px 30px rgba(0,0,0,0.8); border-radius:12px; background:var(--modal-bg); border: 1px solid var(--border-color); overflow:hidden; flex-direction:column; width:340px; height:420px; font-family:'Inter', sans-serif;">
+            <div id="emojiPickerContainer" class="emoji-picker-container" style="display:none;">
                 <!-- Search Box -->
                 <div style="padding:12px; border-bottom:1px solid var(--border-color); display:flex; gap:8px;">
                     <input type="text" id="customEmojiSearch" placeholder="Emoji Ara (Türkçe)..." style="flex:1; padding:8px 12px; font-size:14px; background:var(--input-bg); color:var(--text-main); border:1px solid var(--border-color); border-radius:6px; outline:none; transition: border-color 0.2s;">
@@ -145,14 +153,14 @@
             </div>
 
             <div id="wrap-images" class="form-group">
-                <label>Görseller Ekle <span style="font-weight:normal; color:#666; font-size:10px;">(Yerel Önizleme - Kotadan Yemez!)</span></label>
-                <input type="file" id="in-file" accept="image/*" multiple style="padding-top:10px;" onchange="window.handleLocalImageSelect(event)">
+                <label>Görseller Ekle <span style="font-weight:normal; color:var(--text-muted); font-size:10px;">(Yerel Önizleme - Kotadan Yemez!)</span></label>
+                <input type="file" id="in-file" accept="image/*" multiple onchange="window.handleLocalImageSelect(event)">
                 <div id="existingImagesPreview" class="existing-img-preview"></div>
             </div>
 
             <div id="wrap-cast" class="cast-builder">
                 <label style="display:block; margin-bottom:10px; font-size:11px; font-weight:bold; color:var(--text-muted);">KİŞİLER / KADRO</label>
-                <div style="display:flex; gap:10px; align-items:center;">
+                <div class="cast-input-row">
                     <input type="hidden" id="tempCastImageUrl"> 
                     
                     <div id="castExistingImgPreview" style="display:none; position:relative; width:40px; height:40px; margin-right:5px;">
@@ -160,12 +168,12 @@
                         <i class="fa-solid fa-circle-xmark" style="position:absolute; top:-5px; right:-5px; color:var(--danger-color); cursor:pointer; background:var(--bg-color); border-radius:50%;" onclick="window.removeTempCastImg()"></i>
                     </div>
 
-                    <input type="text" id="tempCastName" placeholder="Kişi Adı" style="flex:1; padding:10px; border-radius:8px; background:var(--bg-color); border:1px solid var(--border-color); color:white; font-size:13px;">
-                    <select id="tempCastRole" style="padding:10px; border-radius:8px; background:var(--bg-color); border:1px solid var(--border-color); color:white; font-size:13px;">
+                    <input type="text" id="tempCastName" class="cast-name-input" placeholder="Kişi Adı">
+                    <select id="tempCastRole" class="cast-role-select">
                         <option>Yönetmen</option><option>Oyuncu</option><option>Yazar</option><option>Çizer</option><option>Karakter</option>
                     </select>
-                    <input type="file" id="tempCastFile" accept="image/*" title="Yeni Profil Fotoğrafı" style="width:105px; font-size:10px;">
-                    <button type="button" id="castAddBtn" style="padding:10px 15px; border-radius:8px; background:var(--accent-color); border:none; color:white; font-weight:bold; cursor:pointer;" onclick="window.addCastMember()">Ekle</button>
+                    <input type="file" id="tempCastFile" class="cast-file-input" accept="image/*" title="Yeni Profil Fotoğrafı">
+                    <button type="button" id="castAddBtn" class="cast-add-btn" onclick="window.addCastMember()">Ekle</button>
                 </div>
                 <div id="castChipsContainer" style="margin-top:10px;"></div>
             </div>
@@ -203,17 +211,17 @@
         </div>
     </div>
 
-    <div class="modal" id="catModal" style="width:650px; padding:35px;">
+    <div class="modal cat-modal" id="catModal">
         <div class="modal-header"><h3>Kategorileri Yönet</h3><i class="fa-solid fa-xmark" style="cursor:pointer;" onclick="window.closeAll()"></i></div>
-        <div id="catManList" style="margin-bottom:20px; max-height: 450px; overflow-y: auto; padding-right:10px;"></div>
-        <button class="submit-btn admin-only admin-block" style="background:#333; color:white; border:1px dashed #666;" onclick="window.openEditCatModal(null, null, null)">+ Yeni Ana Kategori Yarat</button>
+        <div id="catManList" class="cat-man-list"></div>
+        <button class="submit-btn admin-only admin-block" style="background:#262018; color:var(--text-main); border:1px dashed rgba(var(--accent-rgb), 0.45);" onclick="window.openEditCatModal(null, null, null)">+ Yeni Ana Kategori Yarat</button>
     </div>
     
     <div class="modal" id="editCatModal" style="width:400px; padding:35px; z-index:1003;">
         <div class="modal-header"><h3 id="editCatTitle">Kategori Düzenle</h3><i class="fa-solid fa-xmark" style="cursor:pointer;" onclick="window.closeEditCatModal()"></i></div>
         <input type="hidden" id="ec-mId"> <input type="hidden" id="ec-sId"> <input type="hidden" id="ec-ssId">
         <div class="form-group"><label>Kategori İsmi</label><input type="text" id="ec-name" required></div>
-        <div class="form-group"><label>İkon (Opsiyonel)</label><input type="file" id="ec-icon" accept="image/*" style="padding-top:10px;"></div>
+        <div class="form-group"><label>İkon (Opsiyonel)</label><input type="file" id="ec-icon" accept="image/*"></div>
         <button class="submit-btn" id="saveEditCatBtn" onclick="window.saveEditCat()">Kaydet</button>
     </div>
 
@@ -231,11 +239,16 @@
     <div class="modal admin-modal" id="adminModal" role="dialog" aria-modal="true" aria-labelledby="adminModalTitle">
         <div class="admin-modal-sidebar">
             <div class="admin-brand-header">
-                <div class="admin-brand-icon"><i class="fa-solid fa-crown"></i></div>
-                <div>
-                    <div class="admin-brand-title" id="adminModalTitle">Admin Paneli</div>
-                    <div class="admin-brand-sub">Genel Site Kontrolü</div>
+                <div class="admin-brand-left">
+                    <div class="admin-brand-icon"><i class="fa-solid fa-crown"></i></div>
+                    <div>
+                        <div class="admin-brand-title" id="adminModalTitle">Admin Paneli</div>
+                        <div class="admin-brand-sub">Genel Site Kontrolü</div>
+                    </div>
                 </div>
+                <button type="button" class="admin-close-btn admin-close-mobile" onclick="window.closeAll()" title="Kapat" aria-label="Kapat">
+                    <i class="fa-solid fa-xmark"></i>
+                </button>
             </div>
             <div class="admin-nav">
                 <button type="button" class="admin-tab-btn active" data-admin-tab="sort" onclick="window.switchAdminTab('sort')">
@@ -259,10 +272,11 @@
             </div>
         </div>
 
+        <button type="button" class="admin-close-btn admin-close-desktop" onclick="window.closeAll()" title="Kapat" aria-label="Kapat">
+            <i class="fa-solid fa-xmark"></i>
+        </button>
+
         <div class="admin-modal-main">
-            <button type="button" class="admin-close-btn" onclick="window.closeAll()" title="Kapat" aria-label="Kapat">
-                <i class="fa-solid fa-xmark"></i>
-            </button>
 
             <!-- SEKME 1: SIRALAMA DÜZENİ -->
             <div class="admin-tab-panel active" id="admin-tab-sort">
@@ -581,6 +595,6 @@
 
     <div id="toastContainer" class="toast-container" aria-live="polite"></div>
 
-    <script type="module" src="script.js"></script>
+    <script type="module" src="js/main.js"></script>
 </body>
 </html>
