@@ -7,7 +7,6 @@
     <link rel="preconnect" href="https://fonts.googleapis.com">
     <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
     <link href="https://fonts.googleapis.com/css2?family=Fraunces:opsz,wght@9..144,400;9..144,600;9..144,700;9..144,900&family=Inter:wght@400;500;600;700;800&family=IBM+Plex+Mono:wght@400;500&display=swap" rel="stylesheet">
-    <script src="https://cdn.jsdelivr.net/npm/sortablejs@latest/Sortable.min.js"></script>
     <link rel="stylesheet" href="https://cdnjs.cloudflare.com/ajax/libs/font-awesome/6.4.0/css/all.min.css">
     <link rel="stylesheet" href="style.css">
 </head>
@@ -21,9 +20,9 @@
 
     <div class="sidebar" id="sidebar">
         <div class="sidebar-header">
-            <div id="brandLogoContainer" title="Logoyu Değiştir" onclick="document.getElementById('logoInput').click()">
-                <div id="logoPlaceholder"><i class="fa-solid fa-image"></i> <span class="cat-text-name">Logo Yükle</span></div>
-                <img id="brandLogoImg" src="" style="display:none; max-width: 100%; max-height: 50px; object-fit: contain;">
+            <div id="brandLogoContainer" onclick="window.handleLogoClick()">
+                <div id="logoPlaceholder"><i class="fa-solid fa-image"></i> <span class="cat-text-name">Koleksiyon</span></div>
+                <img id="brandLogoImg" src="" alt="Site Logosu" style="display:none; max-width: 100%; max-height: 50px; object-fit: contain;">
             </div>
             <input type="file" id="logoInput" accept="image/*" style="display:none" onchange="window.uploadLogo(event)">
             <button class="sidebar-collapse-btn" onclick="window.toggleSidebar()" title="Kenar Çubuğunu Daralt/Genişlet"><i class="fa-solid fa-angles-left"></i></button>
@@ -42,25 +41,28 @@
             </div>
             <div id="dynamicCategories"></div>
         </div>
-        <div class="sidebar-footer"><span class="cat-text-name">koleksiyoncubirdeli</span></div>
+        <div class="sidebar-footer"><span class="cat-text-name" id="sidebarFooterText">koleksiyoncubirdeli</span></div>
     </div>
 
     <div class="main-content">
         <div class="top-bar">
-            <div style="display:flex; align-items:center;">
-                <button class="view-btn" id="sidebarToggleBtn" style="margin-right:15px; font-size:18px;" onclick="window.toggleSidebar()"><i class="fa-solid fa-indent"></i></button>
+            <div style="display:flex; align-items:center; gap:10px; min-width:0;">
+                <button class="view-btn" id="sidebarToggleBtn" style="margin-right:5px; font-size:18px;" onclick="window.toggleSidebar()"><i class="fa-solid fa-indent"></i></button>
                 <h2 id="viewTitle" style="font-size: 18px; font-weight: 700;">Tüm Arşiv</h2>
-
+                <span id="itemCountBadge" class="item-count-badge" style="display:none;"></span>
             </div>
             <div class="search-area">
                 <i class="fa-solid fa-magnifying-glass"></i>
-                <input type="text" id="searchInput" autocomplete="off" placeholder="Eser, oyuncu, yazar veya not ara..." oninput="window.renderGallery()">
+                <input type="text" id="searchInput" autocomplete="off" placeholder="Eser, oyuncu, yazar veya not ara...">
             </div>
             <div class="top-bar-actions">
+                <button id="adminPanelBtn" class="admin-only admin-panel-btn" onclick="window.openAdminPanel()" title="Admin Paneli" aria-label="Admin Paneli">
+                    <i class="fa-solid fa-sliders"></i>
+                </button>
                 <div class="view-switch">
-                    <button class="view-switch-btn active" id="v-grid" onclick="window.changeView('grid')" title="Izgara Görünüm"><i class="fa-solid fa-table-cells-large"></i></button>
-                    <button class="view-switch-btn" id="v-list" onclick="window.changeView('list')" title="Netflix Görünümü"><i class="fa-solid fa-bars-staggered"></i></button>
-                    <button class="view-switch-btn" id="v-masonry" onclick="window.changeView('masonry')" title="Mozaik Görünüm"><i class="fa-solid fa-cubes-stacked"></i></button>
+                    <button class="view-switch-btn active" id="v-grid" onclick="window.changeView('grid', true)" title="Izgara Görünüm"><i class="fa-solid fa-table-cells-large"></i></button>
+                    <button class="view-switch-btn" id="v-list" onclick="window.changeView('list', true)" title="Netflix Görünümü"><i class="fa-solid fa-bars-staggered"></i></button>
+                    <button class="view-switch-btn" id="v-masonry" onclick="window.changeView('masonry', true)" title="Mozaik Görünüm"><i class="fa-solid fa-cubes-stacked"></i></button>
                 </div>
                 <div class="auth-controls">
                     <span id="userInfo" style="font-size:12px; color:var(--text-muted);"></span>
@@ -69,6 +71,10 @@
                 </div>
                 <button id="addNewItemBtn" class="admin-only add-btn" onclick="window.openModal()">+ EKLE</button>
             </div>
+        </div>
+        <div id="announcementBanner" class="announcement-banner" style="display:none;">
+            <i class="fa-solid fa-bullhorn"></i>
+            <span id="announcementTextDisplay"></span>
         </div>
         <div class="content-area"><div id="galleryGrid" class="grid-view"></div></div>
     </div>
@@ -89,7 +95,7 @@
             <i class="fa-solid fa-xmark" style="position:absolute; top:20px; right:25px; cursor:pointer; font-size:24px; color:var(--text-muted); z-index:100;" onclick="window.closeAll()"></i>
             <button id="emojiToggleBtn" onclick="window.toggleEmojiPicker(event)" class="floating-emoji-btn" title="Emoji Ekle" style="position:absolute; top:16px; right:65px; background:none; border:none; color:var(--accent-color); font-size:24px; cursor:pointer; z-index:100; transition:0.2s;"><i class="fa-regular fa-face-smile"></i></button>
             
-            <div id="emojiPickerContainer" style="display:none; position:absolute; top:50px; right:65px; z-index:9999; box-shadow: 0 10px 30px rgba(0,0,0,0.8); border-radius:12px; background:var(--modal-bg); border: 1px solid var(--border-color); overflow:hidden; display:flex; flex-direction:column; width:340px; height:420px; font-family:'Inter', sans-serif;">
+            <div id="emojiPickerContainer" style="display:none; position:absolute; top:50px; right:65px; z-index:9999; box-shadow: 0 10px 30px rgba(0,0,0,0.8); border-radius:12px; background:var(--modal-bg); border: 1px solid var(--border-color); overflow:hidden; flex-direction:column; width:340px; height:420px; font-family:'Inter', sans-serif;">
                 <!-- Search Box -->
                 <div style="padding:12px; border-bottom:1px solid var(--border-color); display:flex; gap:8px;">
                     <input type="text" id="customEmojiSearch" placeholder="Emoji Ara (Türkçe)..." style="flex:1; padding:8px 12px; font-size:14px; background:var(--input-bg); color:var(--text-main); border:1px solid var(--border-color); border-radius:6px; outline:none; transition: border-color 0.2s;">
@@ -200,7 +206,7 @@
     <div class="modal" id="catModal" style="width:650px; padding:35px;">
         <div class="modal-header"><h3>Kategorileri Yönet</h3><i class="fa-solid fa-xmark" style="cursor:pointer;" onclick="window.closeAll()"></i></div>
         <div id="catManList" style="margin-bottom:20px; max-height: 450px; overflow-y: auto; padding-right:10px;"></div>
-        <button class="submit-btn admin-only" style="background:#333; color:white; border:1px dashed #666;" onclick="window.openEditCatModal(null, null, null)">+ Yeni Ana Kategori Yarat</button>
+        <button class="submit-btn admin-only admin-block" style="background:#333; color:white; border:1px dashed #666;" onclick="window.openEditCatModal(null, null, null)">+ Yeni Ana Kategori Yarat</button>
     </div>
     
     <div class="modal" id="editCatModal" style="width:400px; padding:35px; z-index:1003;">
@@ -220,6 +226,360 @@
             <button type="submit" class="submit-btn">Giriş Yap</button>
         </form>
     </div>
+
+    <!-- === ADMIN PANELI === -->
+    <div class="modal admin-modal" id="adminModal" role="dialog" aria-modal="true" aria-labelledby="adminModalTitle">
+        <div class="admin-modal-sidebar">
+            <div class="admin-brand-header">
+                <div class="admin-brand-icon"><i class="fa-solid fa-crown"></i></div>
+                <div>
+                    <div class="admin-brand-title" id="adminModalTitle">Admin Paneli</div>
+                    <div class="admin-brand-sub">Genel Site Kontrolü</div>
+                </div>
+            </div>
+            <div class="admin-nav">
+                <button type="button" class="admin-tab-btn active" data-admin-tab="sort" onclick="window.switchAdminTab('sort')">
+                    <i class="fa-solid fa-arrow-down-a-z"></i><span>Sıralama Düzeni</span>
+                </button>
+                <button type="button" class="admin-tab-btn" data-admin-tab="appearance" onclick="window.switchAdminTab('appearance')">
+                    <i class="fa-solid fa-palette"></i><span>Görünüm &amp; Marka</span>
+                </button>
+                <button type="button" class="admin-tab-btn" data-admin-tab="health" onclick="window.switchAdminTab('health')">
+                    <i class="fa-solid fa-heart-pulse"></i><span>Arşiv Sağlığı</span>
+                </button>
+                <button type="button" class="admin-tab-btn" data-admin-tab="structure" onclick="window.switchAdminTab('structure')">
+                    <i class="fa-solid fa-layer-group"></i><span>Kategoriler &amp; Şablonlar</span>
+                </button>
+                <button type="button" class="admin-tab-btn" data-admin-tab="backup" onclick="window.switchAdminTab('backup')">
+                    <i class="fa-solid fa-shield-halved"></i><span>Yedekleme &amp; Oturum</span>
+                </button>
+            </div>
+            <div class="admin-sidebar-note">
+                <i class="fa-solid fa-lock"></i> Değişiklikler yalnızca yönetici tarafından yapılabilir ve tüm ziyaretçilere anında işlenir.
+            </div>
+        </div>
+
+        <div class="admin-modal-main">
+            <button type="button" class="admin-close-btn" onclick="window.closeAll()" title="Kapat" aria-label="Kapat">
+                <i class="fa-solid fa-xmark"></i>
+            </button>
+
+            <!-- SEKME 1: SIRALAMA DÜZENİ -->
+            <div class="admin-tab-panel active" id="admin-tab-sort">
+                <div class="admin-section-head">
+                    <h3>Genel Sıralama Düzeni</h3>
+                    <p>Buradan seçeceğiniz sıralama düzeni tüm ziyaretçiler için geçerli olur.</p>
+                </div>
+
+                <div class="admin-sort-cards" id="adminSortModeGroup">
+                    <label class="sort-option-card" data-mode="newest">
+                        <input type="radio" name="adminSortMode" value="newest">
+                        <div class="sort-card-icon"><i class="fa-solid fa-clock-rotate-left"></i></div>
+                        <div class="sort-card-body">
+                            <div class="sort-card-title">Son Eklenenler Önce</div>
+                            <div class="sort-card-desc">En yeni eklenen eserler en üstte görünür.</div>
+                        </div>
+                    </label>
+                    <label class="sort-option-card" data-mode="oldest">
+                        <input type="radio" name="adminSortMode" value="oldest">
+                        <div class="sort-card-icon"><i class="fa-solid fa-hourglass-start"></i></div>
+                        <div class="sort-card-body">
+                            <div class="sort-card-title">İlk Eklenenler Önce</div>
+                            <div class="sort-card-desc">Arşive en eski eklenen eserlerden yeniye sıralanır.</div>
+                        </div>
+                    </label>
+                    <label class="sort-option-card" data-mode="az">
+                        <input type="radio" name="adminSortMode" value="az">
+                        <div class="sort-card-icon"><i class="fa-solid fa-arrow-down-a-z"></i></div>
+                        <div class="sort-card-body">
+                            <div class="sort-card-title">Alfabetik (A → Z)</div>
+                            <div class="sort-card-desc">Türkçe alfabe ve sayı duyarlı olarak A'dan Z'ye sıralar.</div>
+                        </div>
+                    </label>
+                    <label class="sort-option-card" data-mode="za">
+                        <input type="radio" name="adminSortMode" value="za">
+                        <div class="sort-card-icon"><i class="fa-solid fa-arrow-down-z-a"></i></div>
+                        <div class="sort-card-body">
+                            <div class="sort-card-title">Ters Alfabetik (Z → A)</div>
+                            <div class="sort-card-desc">Türkçe alfabe duyarlı olarak Z'den A'ya sıralar.</div>
+                        </div>
+                    </label>
+                    <label class="sort-option-card sort-card-hybrid" data-mode="hybrid_recent_az">
+                        <input type="radio" name="adminSortMode" value="hybrid_recent_az">
+                        <div class="sort-card-icon"><i class="fa-solid fa-wand-magic-sparkles"></i></div>
+                        <div class="sort-card-body">
+                            <div class="sort-card-title">Karma: Yeni Eklenenler Üstte + Kalanlar A → Z</div>
+                            <div class="sort-card-desc">Belirlenen sayıda veya günde eklenen yeni eserler üstte, kalan tüm arşiv A'dan Z'ye sıralanır.</div>
+                        </div>
+                    </label>
+                    <label class="sort-option-card sort-card-hybrid" data-mode="hybrid_grouped_az">
+                        <input type="radio" name="adminSortMode" value="hybrid_grouped_az">
+                        <div class="sort-card-icon"><i class="fa-solid fa-calendar-days"></i></div>
+                        <div class="sort-card-body">
+                            <div class="sort-card-title">Karma: Tarih Grupları İçinde A → Z</div>
+                            <div class="sort-card-desc">Eserler eklendiği ay veya yıla göre yeniden eskiye gruplanır, her grubun içi A'dan Z'ye sıralanır.</div>
+                        </div>
+                    </label>
+                </div>
+
+                <!-- Karma 1 alt ayarları -->
+                <div class="admin-subbox" id="hybridRecentOptions" style="display:none;">
+                    <div class="admin-subbox-title"><i class="fa-solid fa-sliders"></i> Karma (Yeni + A→Z) Detayları</div>
+                    <div class="admin-inline-controls">
+                        <div class="admin-field">
+                            <label for="adminHybridType">Üstte Tutulacak Kriter</label>
+                            <select id="adminHybridType">
+                                <option value="count">Son eklenen belirli sayıda eser (N eser)</option>
+                                <option value="days">Son belirli günde eklenen eserler (X gün)</option>
+                            </select>
+                        </div>
+                        <div class="admin-field" id="adminHybridCountWrap">
+                            <label for="adminHybridCount">Eser Sayısı</label>
+                            <input type="number" id="adminHybridCount" min="1" max="200" value="10">
+                        </div>
+                        <div class="admin-field" id="adminHybridDaysWrap" style="display:none;">
+                            <label for="adminHybridDays">Gün Sayısı</label>
+                            <input type="number" id="adminHybridDays" min="1" max="365" value="7">
+                        </div>
+                    </div>
+                </div>
+
+                <!-- Karma 2 alt ayarları -->
+                <div class="admin-subbox" id="hybridGroupedOptions" style="display:none;">
+                    <div class="admin-subbox-title"><i class="fa-solid fa-calendar-week"></i> Tarih Grubu Detayları</div>
+                    <div class="admin-inline-controls">
+                        <div class="admin-field">
+                            <label for="adminGroupBy">Gruplama Dönemi</label>
+                            <select id="adminGroupBy">
+                                <option value="month">Ay ve Yıl (Örn: Aralık 2026)</option>
+                                <option value="year">Sadece Yıl (Örn: 2026)</option>
+                            </select>
+                        </div>
+                        <label class="admin-switch-row compact">
+                            <input type="checkbox" id="adminShowGroupHeaders" checked>
+                            <span class="admin-switch-slider"></span>
+                            <span>Grup başlıklarını galeride göster</span>
+                        </label>
+                    </div>
+                </div>
+
+                <!-- Karma 3: Kategori bazlı özel sıralama -->
+                <div class="admin-subbox">
+                    <div class="admin-subbox-title">
+                        <span><i class="fa-solid fa-sitemap"></i> Kategori Bazlı Özel Sıralama (İsteğe Bağlı)</span>
+                        <button type="button" class="admin-ghost-btn" onclick="window.resetCategorySortOverrides()">Tümünü Sıfırla</button>
+                    </div>
+                    <p class="admin-hint">Özel bir kural seçtiğiniz kategoriler (ve Netflix görünümündeki ilgili satırlar) kendi sıralamasını kullanır.</p>
+                    <div id="adminCategoryOverridesList" class="admin-cat-overrides"></div>
+                </div>
+
+                <div class="admin-live-preview" id="adminSortSummary"></div>
+
+                <div class="admin-panel-footer">
+                    <button type="button" class="admin-primary-btn" id="saveSortSettingsBtn" onclick="window.saveAdminSortSettings()">
+                        <i class="fa-solid fa-check"></i> Sıralama Ayarlarını Genele Uygula
+                    </button>
+                </div>
+            </div>
+
+            <!-- SEKME 2: GÖRÜNÜM & MARKA -->
+            <div class="admin-tab-panel" id="admin-tab-appearance">
+                <div class="admin-section-head">
+                    <h3>Görünüm &amp; Marka Ayarları</h3>
+                    <p>Ziyaretçilerin siteyi ilk açtığında göreceği düzeni, rozetleri, logoyu ve duyuru bandını yönetin.</p>
+                </div>
+
+                <div class="admin-subbox">
+                    <div class="admin-subbox-title"><i class="fa-solid fa-table-cells-large"></i> Varsayılan Açılış Görünümü</div>
+                    <div class="admin-view-picker" id="adminDefaultViewGroup">
+                        <label class="view-choice-card">
+                            <input type="radio" name="adminDefaultView" value="grid">
+                            <i class="fa-solid fa-table-cells-large"></i>
+                            <span>Izgara</span>
+                        </label>
+                        <label class="view-choice-card">
+                            <input type="radio" name="adminDefaultView" value="list">
+                            <i class="fa-solid fa-bars-staggered"></i>
+                            <span>Netflix</span>
+                        </label>
+                        <label class="view-choice-card">
+                            <input type="radio" name="adminDefaultView" value="masonry">
+                            <i class="fa-solid fa-cubes-stacked"></i>
+                            <span>Mozaik</span>
+                        </label>
+                    </div>
+                </div>
+
+                <div class="admin-subbox">
+                    <div class="admin-subbox-title"><i class="fa-solid fa-tags"></i> Kart &amp; Vitrin Seçenekleri</div>
+                    <div class="admin-switches-list">
+                        <label class="admin-switch-row">
+                            <input type="checkbox" id="adminShowItemCount">
+                            <span class="admin-switch-slider"></span>
+                            <div>
+                                <div class="switch-title">Üst Barda Eser Sayacı Göster</div>
+                                <div class="switch-desc">Aktif kategorideki veya aramadaki toplam eser sayısını başlık yanında gösterir.</div>
+                            </div>
+                        </label>
+                        <label class="admin-switch-row">
+                            <input type="checkbox" id="adminShowCategoryTag">
+                            <span class="admin-switch-slider"></span>
+                            <div>
+                                <div class="switch-title">Kartlarda Kategori Etiketi Göster</div>
+                                <div class="switch-desc">Eser kartlarının sol üst köşesinde şık pirinç kategori etiketi gösterir.</div>
+                            </div>
+                        </label>
+                        <label class="admin-switch-row">
+                            <input type="checkbox" id="adminShowNewBadge">
+                            <span class="admin-switch-slider"></span>
+                            <div>
+                                <div class="switch-title">Yeni Eklenenlerde "YENİ" Rozeti Göster</div>
+                                <div class="switch-desc">Belirlenen gün içinde eklenen eserlerin kartında rozet gösterir.</div>
+                            </div>
+                        </label>
+                        <div class="admin-inline-controls" id="adminNewBadgeDaysWrap" style="margin-top:8px; padding-left:52px;">
+                            <div class="admin-field" style="max-width:200px;">
+                                <label for="adminNewBadgeDays">Kaç Gün "YENİ" Sayılsın?</label>
+                                <input type="number" id="adminNewBadgeDays" min="1" max="365" value="7">
+                            </div>
+                        </div>
+                    </div>
+                </div>
+
+                <div class="admin-subbox">
+                    <div class="admin-subbox-title"><i class="fa-solid fa-signature"></i> Site Başlığı, İmza &amp; Duyuru Bandı</div>
+                    <div class="admin-inline-controls">
+                        <div class="admin-field">
+                            <label for="adminSiteTitle">Tarayıcı Sekme Başlığı</label>
+                            <input type="text" id="adminSiteTitle" placeholder="Koleksiyoncubirdeli - Oğuz Ediz">
+                        </div>
+                        <div class="admin-field">
+                            <label for="adminFooterText">Sol Alt İmza Metni</label>
+                            <input type="text" id="adminFooterText" placeholder="koleksiyoncubirdeli">
+                        </div>
+                    </div>
+                    <div style="margin-top:14px;">
+                        <label class="admin-switch-row compact" style="margin-bottom:10px;">
+                            <input type="checkbox" id="adminAnnouncementEnabled">
+                            <span class="admin-switch-slider"></span>
+                            <span>Üstte duyuru / vitrin bandı göster</span>
+                        </label>
+                        <input type="text" id="adminAnnouncementText" class="admin-text-input" placeholder="Örn: 1990'lar sinema afişleri koleksiyona eklendi...">
+                    </div>
+                </div>
+
+                <div class="admin-subbox">
+                    <div class="admin-subbox-title"><i class="fa-solid fa-image"></i> Site Logosu</div>
+                    <div class="admin-logo-manager">
+                        <div class="admin-logo-preview-box">
+                            <img id="adminLogoPreviewImg" src="" alt="Logo Önizleme" style="display:none;">
+                            <span id="adminLogoEmptyText">Logo yüklenmemiş</span>
+                        </div>
+                        <div class="admin-logo-actions">
+                            <button type="button" class="admin-secondary-btn" onclick="document.getElementById('logoInput').click()">
+                                <i class="fa-solid fa-upload"></i> Logo Yükle / Değiştir
+                            </button>
+                            <button type="button" class="admin-danger-btn" id="adminRemoveLogoBtn" onclick="window.removeSiteLogo()">
+                                <i class="fa-solid fa-trash-can"></i> Logoyu Kaldır
+                            </button>
+                            <p class="admin-hint">Ziyaretçiler logoya tıklayamaz; logo sadece buradan güncellenir.</p>
+                        </div>
+                    </div>
+                </div>
+
+                <div class="admin-panel-footer">
+                    <button type="button" class="admin-primary-btn" id="saveAppearanceBtn" onclick="window.saveAdminAppearanceSettings()">
+                        <i class="fa-solid fa-check"></i> Görünüm ve Marka Ayarlarını Kaydet
+                    </button>
+                </div>
+            </div>
+
+            <!-- SEKME 3: ARŞİV SAĞLIĞI -->
+            <div class="admin-tab-panel" id="admin-tab-health">
+                <div class="admin-section-head">
+                    <h3>Arşiv İstatistikleri &amp; Sağlık Denetimi</h3>
+                    <p>Koleksiyonunuzun genel özetini görün, eksik veya boşa düşmüş kayıtları tek tıkla düzeltin.</p>
+                </div>
+
+                <div class="admin-kpi-grid" id="adminKpiGrid"></div>
+
+                <div class="admin-subbox">
+                    <div class="admin-subbox-title"><i class="fa-solid fa-chart-bar"></i> Kategori Dağılımı</div>
+                    <div id="adminCategoryStatsBars" class="admin-bars-list"></div>
+                </div>
+
+                <div class="admin-subbox">
+                    <div class="admin-subbox-title"><i class="fa-solid fa-stethoscope"></i> Kayıt Denetleyici</div>
+                    <div class="admin-health-filters" id="adminHealthFilters">
+                        <button type="button" class="health-pill active" data-filter="orphaned" onclick="window.setHealthFilter('orphaned')">Boşa Düşmüş <span id="hCountOrphaned">0</span></button>
+                        <button type="button" class="health-pill" data-filter="no-image" onclick="window.setHealthFilter('no-image')">Görselsiz <span id="hCountNoImage">0</span></button>
+                        <button type="button" class="health-pill" data-filter="no-desc" onclick="window.setHealthFilter('no-desc')">Açıklamasız <span id="hCountNoDesc">0</span></button>
+                        <button type="button" class="health-pill" data-filter="duplicates" onclick="window.setHealthFilter('duplicates')">Mükerrer İsim <span id="hCountDuplicates">0</span></button>
+                    </div>
+                    <div id="adminHealthResults" class="admin-health-list"></div>
+                </div>
+            </div>
+
+            <!-- SEKME 4: KATEGORİLER & ŞABLONLAR -->
+            <div class="admin-tab-panel" id="admin-tab-structure">
+                <div class="admin-section-head">
+                    <h3>Kategoriler &amp; Kayıtlı Şablonlar</h3>
+                    <p>Arşiv katmanlarını düzenleyin ve özel eser şablonlarınızı yönetin.</p>
+                </div>
+
+                <div class="admin-subbox">
+                    <div class="admin-subbox-title">
+                        <span><i class="fa-solid fa-folder-tree"></i> Kategori Ağacı</span>
+                        <button type="button" class="admin-secondary-btn" onclick="window.openCatManagerFromAdmin()">
+                            <i class="fa-solid fa-pen-to-square"></i> Kategori Yöneticisini Aç
+                        </button>
+                    </div>
+                    <p class="admin-hint">Kategori adını değiştirdiğinizde o kategoriye bağlı eserler de otomatik güncellenir; sürükle-bırak ile sol menüden sıra değiştirebilirsiniz.</p>
+                    <div id="adminCatTreeSummary" class="admin-cat-summary"></div>
+                </div>
+
+                <div class="admin-subbox">
+                    <div class="admin-subbox-title"><i class="fa-solid fa-star"></i> Kayıtlı Özel Şablonlar</div>
+                    <div id="adminTemplatesList" class="admin-templates-list"></div>
+                </div>
+            </div>
+
+            <!-- SEKME 5: YEDEKLEME & OTURUM -->
+            <div class="admin-tab-panel" id="admin-tab-backup">
+                <div class="admin-section-head">
+                    <h3>Yedekleme &amp; Yönetici Oturumu</h3>
+                    <p>Tüm arşivinizi güvenle yedekleyin ve yönetici hesabınızı kontrol edin.</p>
+                </div>
+
+                <div class="admin-subbox">
+                    <div class="admin-subbox-title"><i class="fa-solid fa-download"></i> Tam Arşiv JSON Yedeği</div>
+                    <p class="admin-hint">Tüm eserleri, kategori yapısını, şablonları ve genel site ayarlarını tek bir <code>.json</code> dosyası olarak bilgisayarınıza indirir.</p>
+                    <button type="button" class="admin-primary-btn" onclick="window.exportArchiveBackup()" style="margin-top:12px;">
+                        <i class="fa-solid fa-file-arrow-down"></i> Tam Yedeği İndir (.json)
+                    </button>
+                </div>
+
+                <div class="admin-subbox">
+                    <div class="admin-subbox-title"><i class="fa-solid fa-user-shield"></i> Aktif Yönetici Hesabı</div>
+                    <div class="admin-session-box">
+                        <div>
+                            <div class="switch-title" id="adminSessionEmail">-</div>
+                            <div class="switch-desc">Firebase Auth ile doğrulanmış oturum.</div>
+                        </div>
+                        <button type="button" class="admin-danger-btn" onclick="window.logoutUser()">
+                            <i class="fa-solid fa-right-from-bracket"></i> Oturumu Kapat
+                        </button>
+                    </div>
+                    <div class="admin-security-tip">
+                        <i class="fa-solid fa-circle-info"></i>
+                        <span>Sunucu güvenliği için Firebase Console &gt; Firestore Rules kısmında yazma izninin yalnızca yetkili yönetici hesabına açık olduğundan emin olun.</span>
+                    </div>
+                </div>
+            </div>
+        </div>
+    </div>
+
+    <div id="toastContainer" class="toast-container" aria-live="polite"></div>
 
     <script type="module" src="script.js"></script>
 </body>
