@@ -194,7 +194,6 @@ const populateAdminAppearanceTab = () => {
         || document.querySelector('input[name="adminDefaultView"][value="grid"]');
     if (viewRadio) viewRadio.checked = true;
 
-    document.getElementById('adminShowItemCount').checked = state.appSettings.showItemCount !== false;
     document.getElementById('adminShowCategoryTag').checked = Boolean(state.appSettings.showCategoryTag);
     document.getElementById('adminShowNewBadge').checked = Boolean(state.appSettings.showNewBadge);
     document.getElementById('adminNewBadgeDays').value = state.appSettings.newBadgeDays || 7;
@@ -212,7 +211,6 @@ export const saveAdminAppearanceSettings = async () => {
     const btn = document.getElementById('saveAppearanceBtn');
     const payload = {
         defaultView: document.querySelector('input[name="adminDefaultView"]:checked')?.value || 'grid',
-        showItemCount: Boolean(document.getElementById('adminShowItemCount').checked),
         showCategoryTag: Boolean(document.getElementById('adminShowCategoryTag').checked),
         showNewBadge: Boolean(document.getElementById('adminShowNewBadge').checked),
         newBadgeDays: Math.max(1, Math.min(365, Number(document.getElementById('adminNewBadgeDays').value) || 7)),

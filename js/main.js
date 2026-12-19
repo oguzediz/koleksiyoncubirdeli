@@ -11,11 +11,13 @@ import {
 } from './gallery.js';
 import {
     renderSidebar, attachSidebarSortable, destroySidebarSortables,
+    selectHome, syncPageVisibility,
     selectMain, selectSub, selectSubSub, selectAll, toggleSidebar, closeMobileDrawer,
     hideAllFlyouts, wireFlyout, updateInCatSelect, updateSubSelect, updateSubSubSelect,
     openCatManager, renderCatMan, openEditCatModal, closeEditCatModal, saveEditCat, delCat,
     initSidebarListeners
 } from './sidebar.js';
+import { renderHomePage } from './home.js';
 import {
     renderTemplateTabs, saveCustomTemplate, delTemplate, loadCustomTemplate,
     handleLocalImageSelect, removeExistingImage, removePendingImage, resetFormState,
@@ -31,6 +33,10 @@ import {
 } from './admin-panel.js';
 
 // --- GENEL AYARLARI UYGULA ---
+const refreshHome = () => renderHomePage({
+    onExploreAll: selectAll,
+    onSelectCategory: (cat) => selectMain(cat.name, cat.id)
+});
 const applyLogoVisual = (imgEl, rawUrl, brandStackEl = null) => {
     const trimmedUrl = cldLogo(rawUrl);
     imgEl.onload = () => {
@@ -97,6 +103,7 @@ const applyGeneralSettings = () => {
 
     syncGalleryNodes();
     renderGallery();
+    refreshHome();
 
     if (document.getElementById('adminModal')?.classList.contains('show')) {
         updateAdminLogoPreview();
@@ -147,7 +154,10 @@ const logoutUser = async () => {
 };
 
 const handleLogoClick = () => {
-    if (!auth.currentUser) return;
+    if (!auth.currentUser) {
+        selectHome();
+        return;
+    }
     openAdminPanel('appearance');
 };
 
@@ -243,6 +253,7 @@ const subscribeAll = () => {
     onSnapshot(doc(db, "settings", "categories"), (snap) => {
         state.categoryTree = snap.exists() ? (snap.data().tree || []) : [];
         renderSidebar();
+        refreshHome();
         updateInCatSelect();
         if (document.getElementById('catModal')?.classList.contains('show')) renderCatMan();
         if (document.getElementById('adminModal')?.classList.contains('show')) refreshAdminDynamicViews();
@@ -283,6 +294,7 @@ Object.assign(window, {
     changeView,
     openDetail,
     changeMainImg,
+    selectHome,
     selectMain,
     selectSub,
     selectSubSub,
@@ -329,7 +341,13 @@ Object.assign(window, {
 });
 
 // --- GENEL OLAY DİNLEYİCİLERİ VE BAŞLATMA ---
-document.getElementById('searchInput')?.addEventListener('input', debounce(() => renderGallery(), 160));
+document.getElementById('searchInput')?.addEventListener('input', debounce((e) => {
+    if (state.currentPage === 'home' && e.target.value.trim() !== '') {
+        selectAll();
+        return;
+    }
+    renderGallery();
+}, 160));
 
 document.addEventListener('keydown', (e) => {
     if (e.key === 'Escape') {
@@ -347,6 +365,14 @@ window.addEventListener('popstate', () => {
     else closeAll(false);
 });
 
+// Deep-link (?item=...) ile gelindiyse doğrudan arşiv görünümünü aç
+if (state.currentPage === 'archive') {
+    document.getElementById('viewTitle').innerText = 'Tüm Arşiv';
+    document.getElementById('btn-home')?.classList.remove('active');
+    document.getElementById('btn-all')?.classList.add('active');
+}
+syncPageVisibility();
+refreshHome();
 initSidebarListeners();
 initAdminPanelListeners();
 initNetflixDragScroll();

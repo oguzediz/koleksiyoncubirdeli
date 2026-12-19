@@ -145,6 +145,27 @@ const clearSidebarActive = () => {
     document.querySelectorAll('.category-btn, .sub-btn, .sub-sub-btn').forEach(b => b.classList.remove('active'));
 };
 
+export const syncPageVisibility = () => {
+    const isHome = state.currentPage === 'home';
+    const homeEl = document.getElementById('homeView');
+    const gridEl = document.getElementById('galleryGrid');
+    const viewSwitchEl = document.getElementById('topViewSwitch');
+    if (homeEl) homeEl.style.display = isHome ? 'flex' : 'none';
+    if (gridEl) gridEl.style.display = isHome ? 'none' : '';
+    if (viewSwitchEl) viewSwitchEl.style.display = isHome ? 'none' : '';
+};
+
+export const selectHome = () => {
+    state.currentPage = 'home';
+    const titleEl = document.getElementById('viewTitle');
+    if (titleEl) titleEl.innerText = 'Hoş Geldiniz';
+    clearSidebarActive();
+    document.getElementById('btn-home')?.classList.add('active');
+    syncPageVisibility();
+    document.querySelector('.content-area')?.scrollTo({ top: 0, behavior: 'smooth' });
+    closeMobileDrawer();
+};
+
 export const closeMobileDrawer = () => {
     if (window.innerWidth <= MOBILE_BREAKPOINT) {
         document.getElementById('sidebar')?.classList.remove('mobile-open');
@@ -153,6 +174,7 @@ export const closeMobileDrawer = () => {
 };
 
 export const selectMain = (name, id) => {
+    state.currentPage = 'archive';
     state.currentMain = name;
     state.currentSub = null;
     state.currentSubSub = null;
@@ -164,11 +186,14 @@ export const selectMain = (name, id) => {
         slist.classList.add('open');
         document.getElementById(`toggle-${id}`)?.classList.add('rotated');
     }
+    syncPageVisibility();
     renderGallery();
+    document.querySelector('.content-area')?.scrollTo({ top: 0 });
     closeMobileDrawer();
 };
 
 export const selectSub = (mName, sName, mId, sId) => {
+    state.currentPage = 'archive';
     state.currentMain = mName;
     state.currentSub = sName;
     state.currentSubSub = null;
@@ -181,11 +206,14 @@ export const selectSub = (mName, sName, mId, sId) => {
         sslist.classList.add('open');
         document.getElementById(`toggle-${sId}`)?.classList.add('rotated');
     }
+    syncPageVisibility();
     renderGallery();
+    document.querySelector('.content-area')?.scrollTo({ top: 0 });
     closeMobileDrawer();
 };
 
 export const selectSubSub = (mName, sName, ssName, mId, sId, ssId) => {
+    state.currentPage = 'archive';
     state.currentMain = mName;
     state.currentSub = sName;
     state.currentSubSub = ssName;
@@ -194,18 +222,23 @@ export const selectSubSub = (mName, sName, ssName, mId, sId, ssId) => {
     document.getElementById(`cbtn-${mId}`)?.classList.add('active');
     document.getElementById(`sbtn-${sId}`)?.classList.add('active');
     document.getElementById(`ssbtn-${ssId}`)?.classList.add('active');
+    syncPageVisibility();
     renderGallery();
+    document.querySelector('.content-area')?.scrollTo({ top: 0 });
     closeMobileDrawer();
 };
 
 export const selectAll = () => {
+    state.currentPage = 'archive';
     state.currentMain = 'Tümü';
     state.currentSub = null;
     state.currentSubSub = null;
     document.getElementById('viewTitle').innerText = 'Tüm Arşiv';
     clearSidebarActive();
     document.getElementById('btn-all')?.classList.add('active');
+    syncPageVisibility();
     renderGallery();
+    document.querySelector('.content-area')?.scrollTo({ top: 0 });
     closeMobileDrawer();
 };
 

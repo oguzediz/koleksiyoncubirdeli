@@ -145,16 +145,7 @@ export const renderGallery = () => {
         visibleItems.push(item);
     }
 
-    const countBadge = document.getElementById('itemCountBadge');
-    if (countBadge) {
-        if (state.appSettings.showItemCount) {
-            countBadge.innerText = `${visibleItems.length} eser`;
-            countBadge.style.display = 'inline-flex';
-        } else {
-            countBadge.style.display = 'none';
-        }
-    }
-
+    grid.style.display = state.currentPage === 'home' ? 'none' : '';
     destroyNetflixSortable();
 
     if (visibleItems.length === 0) {

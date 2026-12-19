@@ -11,7 +11,6 @@ export const DEFAULT_SETTINGS = {
     showNewBadge: false,
     newBadgeDays: 7,
     showCategoryTag: false,
-    showItemCount: true,
     sortConfig: {
         mode: 'newest', // 'newest' | 'oldest' | 'az' | 'za' | 'hybrid_recent_az' | 'hybrid_grouped_az'
         hybridType: 'count', // 'count' | 'days'
@@ -45,8 +44,8 @@ export const state = {
     activeId: null,
     currentHealthFilter: 'orphaned',
     deepLinkChecked: false,
-    // İleride eklenecek Ana Sayfa (Main Page) geçişi için hazır sayfa durumu
-    currentPage: 'archive'
+    // Açılışta ?item= paylaşım linki yoksa Hoş Geldiniz sayfasıyla başla
+    currentPage: new URLSearchParams(window.location.search).has('item') ? 'archive' : 'home'
 };
 
 export const trCollator = new Intl.Collator('tr', { numeric: true, sensitivity: 'base' });
