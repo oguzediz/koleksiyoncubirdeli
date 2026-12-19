@@ -16,6 +16,7 @@
     <link rel="stylesheet" href="styles/home.css">
 </head>
 <body>
+    <div id="welcomeScreen" class="welcome-screen"></div>
     <div class="overlay" id="globalOverlay" onclick="window.closeAll()"></div>
 
     <div class="global-loader" id="globalLoader">
@@ -42,14 +43,7 @@
                 <button class="manage-cat-btn admin-only" onclick="window.openCatManager()" title="Kategorileri Düzenle"><i class="fa-solid fa-plus"></i></button>
             </div>
             <div class="cat-wrapper">
-                <div class="category-btn active" id="btn-home" onclick="window.selectHome()" title="Hoş Geldiniz">
-                    <span class="cat-name-click" style="padding-left: 15px;">
-                        <i class="fa-solid fa-compass" style="margin-right:8px; color:var(--accent-color)"></i> <span class="cat-text-name">Hoş Geldiniz</span>
-                    </span>
-                </div>
-            </div>
-            <div class="cat-wrapper">
-                <div class="category-btn" id="btn-all" onclick="window.selectAll()" title="Tüm Arşiv">
+                <div class="category-btn active" id="btn-all" onclick="window.selectAll()" title="Tüm Arşiv">
                     <span class="cat-name-click" style="padding-left: 15px;">
                         <i class="fa-solid fa-folder-open" style="margin-right:8px; color:var(--accent-color)"></i> <span class="cat-text-name">Tüm Arşiv</span>
                     </span>
@@ -64,7 +58,7 @@
         <div class="top-bar">
             <div class="top-bar-title-group">
                 <button class="view-btn" id="sidebarToggleBtn" style="margin-right:4px; font-size:18px;" onclick="window.toggleSidebar()"><i class="fa-solid fa-indent"></i></button>
-                <h2 id="viewTitle">Hoş Geldiniz</h2>
+                <h2 id="viewTitle">Tüm Arşiv</h2>
             </div>
             <div class="search-area">
                 <i class="fa-solid fa-magnifying-glass"></i>
@@ -74,7 +68,7 @@
                 <button id="adminPanelBtn" class="admin-only admin-panel-btn" onclick="window.openAdminPanel()" title="Admin Paneli" aria-label="Admin Paneli">
                     <i class="fa-solid fa-sliders"></i>
                 </button>
-                <div class="view-switch" id="topViewSwitch" style="display:none;">
+                <div class="view-switch">
                     <button class="view-switch-btn active" id="v-grid" onclick="window.changeView('grid', true)" title="Izgara Görünüm"><i class="fa-solid fa-table-cells-large"></i></button>
                     <button class="view-switch-btn" id="v-list" onclick="window.changeView('list', true)" title="Netflix Görünümü"><i class="fa-solid fa-bars-staggered"></i></button>
                     <button class="view-switch-btn" id="v-masonry" onclick="window.changeView('masonry', true)" title="Mozaik Görünüm"><i class="fa-solid fa-cubes-stacked"></i></button>
@@ -91,10 +85,7 @@
             <i class="fa-solid fa-bullhorn"></i>
             <span id="announcementTextDisplay"></span>
         </div>
-        <div class="content-area">
-            <div id="homeView" class="home-view"></div>
-            <div id="galleryGrid" class="grid-view" style="display:none;"></div>
-        </div>
+        <div class="content-area"><div id="galleryGrid" class="grid-view"></div></div>
     </div>
 
     <div class="modal" id="addModal">

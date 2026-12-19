@@ -145,7 +145,6 @@ export const renderGallery = () => {
         visibleItems.push(item);
     }
 
-    grid.style.display = state.currentPage === 'home' ? 'none' : '';
     destroyNetflixSortable();
 
     if (visibleItems.length === 0) {
