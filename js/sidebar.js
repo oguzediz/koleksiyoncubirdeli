@@ -141,8 +141,44 @@ export const renderSidebar = () => {
     attachSidebarSortable();
 };
 
-const clearSidebarActive = () => {
-    document.querySelectorAll('.category-btn, .sub-btn, .sub-sub-btn').forEach(b => b.classList.remove('active'));
+const saveSessionNav = () => {
+    try {
+        sessionStorage.setItem('kbd_nav', JSON.stringify({
+            main: state.currentMain,
+            sub: state.currentSub,
+            subSub: state.currentSubSub
+        }));
+    } catch {}
+};
+
+export const restoreSessionNav = () => {
+    if (state.navRestored) return;
+    state.navRestored = true;
+    try {
+        const raw = sessionStorage.getItem('kbd_nav');
+        if (!raw) return;
+        const saved = JSON.parse(raw);
+        if (!saved || !saved.main || saved.main === 'Tümü') return;
+        const mCat = state.categoryTree.find(c => c.name === saved.main);
+        if (!mCat) return;
+        if (saved.sub) {
+            const sCat = (mCat.sub || []).find(s => s.name === saved.sub);
+            if (!sCat) {
+                selectMain(mCat.name, mCat.id);
+                return;
+            }
+            if (saved.subSub) {
+                const ssCat = (sCat.sub || []).find(ss => ss.name === saved.subSub);
+                if (ssCat) {
+                    selectSubSub(mCat.name, sCat.name, ssCat.name, mCat.id, sCat.id, ssCat.id);
+                    return;
+                }
+            }
+            selectSub(mCat.name, sCat.name, mCat.id, sCat.id);
+            return;
+        }
+        selectMain(mCat.name, mCat.id);
+    } catch {}
 };
 
 export const closeMobileDrawer = () => {
@@ -152,10 +188,15 @@ export const closeMobileDrawer = () => {
     }
 };
 
+const clearSidebarActive = () => {
+    document.querySelectorAll('.category-btn, .sub-btn, .sub-sub-btn').forEach(b => b.classList.remove('active'));
+};
+
 export const selectMain = (name, id) => {
     state.currentMain = name;
     state.currentSub = null;
     state.currentSubSub = null;
+    saveSessionNav();
     document.getElementById('viewTitle').innerText = name;
     clearSidebarActive();
     document.getElementById(`cbtn-${id}`)?.classList.add('active');
@@ -173,6 +214,7 @@ export const selectSub = (mName, sName, mId, sId) => {
     state.currentMain = mName;
     state.currentSub = sName;
     state.currentSubSub = null;
+    saveSessionNav();
     document.getElementById('viewTitle').innerText = `${mName} / ${sName}`;
     clearSidebarActive();
     document.getElementById(`cbtn-${mId}`)?.classList.add('active');
@@ -191,6 +233,7 @@ export const selectSubSub = (mName, sName, ssName, mId, sId, ssId) => {
     state.currentMain = mName;
     state.currentSub = sName;
     state.currentSubSub = ssName;
+    saveSessionNav();
     document.getElementById('viewTitle').innerText = `${mName} / ${sName} / ${ssName}`;
     clearSidebarActive();
     document.getElementById(`cbtn-${mId}`)?.classList.add('active');
@@ -205,6 +248,7 @@ export const selectAll = () => {
     state.currentMain = 'Tümü';
     state.currentSub = null;
     state.currentSubSub = null;
+    saveSessionNav();
     document.getElementById('viewTitle').innerText = 'Tüm Arşiv';
     clearSidebarActive();
     document.getElementById('btn-all')?.classList.add('active');

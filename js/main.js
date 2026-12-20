@@ -11,7 +11,8 @@ import {
 } from './gallery.js';
 import {
     renderSidebar, attachSidebarSortable, destroySidebarSortables,
-    selectMain, selectSub, selectSubSub, selectAll, toggleSidebar, closeMobileDrawer,
+    selectMain, selectSub, selectSubSub, selectAll, restoreSessionNav,
+    toggleSidebar, closeMobileDrawer,
     hideAllFlyouts, wireFlyout, updateInCatSelect, updateSubSelect, updateSubSubSelect,
     openCatManager, renderCatMan, openEditCatModal, closeEditCatModal, saveEditCat, delCat,
     initSidebarListeners
@@ -93,7 +94,14 @@ const applyGeneralSettings = () => {
         }
     }
 
-    if (!state.userChoseView && ['grid', 'list', 'masonry'].includes(state.appSettings.defaultView)) {
+    let savedView = null;
+    try { savedView = sessionStorage.getItem('kbd_view'); } catch {}
+    if (savedView && ['grid', 'list', 'masonry'].includes(savedView)) {
+        state.userChoseView = true;
+        state.viewMode = savedView;
+        document.querySelectorAll('.view-switch-btn').forEach(b => b.classList.remove('active'));
+        document.getElementById(`v-${state.viewMode}`)?.classList.add('active');
+    } else if (!state.userChoseView && ['grid', 'list', 'masonry'].includes(state.appSettings.defaultView)) {
         state.viewMode = state.appSettings.defaultView;
         document.querySelectorAll('.view-switch-btn').forEach(b => b.classList.remove('active'));
         document.getElementById(`v-${state.viewMode}`)?.classList.add('active');
@@ -120,7 +128,7 @@ const closeAll = (updateUrl = true) => {
     if (updateUrl && new URLSearchParams(location.search).has('item')) {
         const url = new URL(window.location);
         url.searchParams.delete('item');
-        history.pushState({}, '', url);
+        history.pushState({ kbdPage: 'archive' }, '', url);
     }
 };
 
@@ -251,6 +259,7 @@ const subscribeAll = () => {
     onSnapshot(doc(db, "settings", "categories"), (snap) => {
         state.categoryTree = snap.exists() ? (snap.data().tree || []) : [];
         renderSidebar();
+        restoreSessionNav();
         updateInCatSelect();
         if (document.getElementById('catModal')?.classList.contains('show')) renderCatMan();
         if (document.getElementById('adminModal')?.classList.contains('show')) refreshAdminDynamicViews();
@@ -356,10 +365,19 @@ document.addEventListener('keydown', (e) => {
     }
 });
 
-window.addEventListener('popstate', () => {
+window.addEventListener('popstate', (e) => {
     const id = new URLSearchParams(location.search).get('item');
-    if (id) openDetail(id, false);
-    else closeAll(false);
+    if (id) {
+        enterSiteFromWelcome(false);
+        openDetail(id, false);
+        return;
+    }
+    closeAll(false);
+    if (e.state?.kbdPage === 'welcome') {
+        showWelcomeScreen(false);
+    } else if (e.state?.kbdPage === 'archive') {
+        enterSiteFromWelcome(false);
+    }
 });
 
 initWelcomeScreen();

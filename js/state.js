@@ -31,6 +31,18 @@ export const SORT_MODE_LABELS = {
     hybrid_grouped_az: 'Karma (Tarih Grubu + A → Z)'
 };
 
+const hasEnteredInSession = () => {
+    try {
+        if (new URLSearchParams(window.location.search).has('item')) {
+            sessionStorage.setItem('kbd_entered', '1');
+            return true;
+        }
+        return sessionStorage.getItem('kbd_entered') === '1';
+    } catch {
+        return new URLSearchParams(window.location.search).has('item');
+    }
+};
+
 export const state = {
     allItems: [],
     categoryTree: [],
@@ -44,8 +56,9 @@ export const state = {
     activeId: null,
     currentHealthFilter: 'orphaned',
     deepLinkChecked: false,
-    // Açılışta ?item= paylaşım linki yoksa Hoş Geldiniz sayfasıyla başla
-    currentPage: new URLSearchParams(window.location.search).has('item') ? 'archive' : 'home'
+    navRestored: false,
+    // İlk açılışta karşılama ekranı, siteye girildikten sonraki yenilemelerde (F5) doğrudan arşiv
+    currentPage: hasEnteredInSession() ? 'archive' : 'home'
 };
 
 export const trCollator = new Intl.Collator('tr', { numeric: true, sensitivity: 'base' });

@@ -91,20 +91,40 @@ export const updateWelcomeLogo = () => {
     }
 };
 
-export const enterSiteFromWelcome = () => {
+export const enterSiteFromWelcome = (pushHistory = true) => {
     const screen = document.getElementById('welcomeScreen');
-    if (!screen || screen.classList.contains('is-hidden')) return;
     state.currentPage = 'archive';
+    try { sessionStorage.setItem('kbd_entered', '1'); } catch {}
+
+    if (pushHistory && history.state?.kbdPage !== 'archive') {
+        history.pushState({ kbdPage: 'archive' }, '', window.location.href);
+    }
+
+    if (!screen || screen.classList.contains('is-hidden')) {
+        document.documentElement.classList.add('welcome-skip');
+        return;
+    }
+
     screen.classList.add('is-leaving');
     setTimeout(() => {
         screen.classList.add('is-hidden');
+        document.documentElement.classList.add('welcome-skip');
     }, 560);
 };
 
-export const showWelcomeScreen = () => {
+export const showWelcomeScreen = (pushHistory = true) => {
     const screen = document.getElementById('welcomeScreen');
     if (!screen) return;
     state.currentPage = 'home';
+    try { sessionStorage.removeItem('kbd_entered'); } catch {}
+    document.documentElement.classList.remove('welcome-skip');
+
+    if (pushHistory && history.state?.kbdPage !== 'welcome') {
+        const url = new URL(window.location.href);
+        url.searchParams.delete('item');
+        history.pushState({ kbdPage: 'welcome' }, '', url);
+    }
+
     updateWelcomeLogo();
     updateWelcomeBackground();
     screen.classList.remove('is-hidden');
@@ -161,12 +181,21 @@ export const initWelcomeScreen = () => {
     updateWelcomeLogo();
     updateWelcomeBackground();
 
-    // Paylaşılan eser linki (?item=...) ile gelindiyse karşılama ekranını doğrudan atla
+    // Oturumda zaten giriş yapılmışsa veya ?item= paylaşım linki açılmışsa karşılama ekranını tamamen kapalı başlat
     if (state.currentPage === 'archive') {
+        document.documentElement.classList.add('welcome-skip');
         screen.classList.add('is-leaving', 'is-hidden');
+        if (!history.state?.kbdPage) {
+            history.replaceState({ ...history.state, kbdPage: 'archive' }, '', window.location.href);
+        }
+    } else {
+        document.documentElement.classList.remove('welcome-skip');
+        if (!history.state?.kbdPage) {
+            history.replaceState({ kbdPage: 'welcome' }, '', window.location.href);
+        }
     }
 
-    document.getElementById('welcomeEnterBtn')?.addEventListener('click', enterSiteFromWelcome);
+    document.getElementById('welcomeEnterBtn')?.addEventListener('click', () => enterSiteFromWelcome(true));
 
     document.getElementById('copyWelcomeEmailBtn')?.addEventListener('click', async () => {
         try {

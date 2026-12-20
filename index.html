@@ -14,6 +14,15 @@
     <link rel="stylesheet" href="styles/modals.css">
     <link rel="stylesheet" href="styles/admin.css">
     <link rel="stylesheet" href="styles/home.css">
+    <script>
+        // Siteye giriş yapılmışsa veya doğrudan eser linki (?item=) açılmışsa yenilemede (F5) karşılama ekranını hiç parlatmadan atla
+        try {
+            if (sessionStorage.getItem('kbd_entered') === '1' || new URLSearchParams(location.search).has('item')) {
+                document.documentElement.classList.add('welcome-skip');
+                sessionStorage.setItem('kbd_entered', '1');
+            }
+        } catch (e) {}
+    </script>
 </head>
 <body>
     <div id="welcomeScreen" class="welcome-screen"></div>
@@ -485,6 +494,9 @@
                         <div class="admin-logo-actions">
                             <button type="button" class="admin-secondary-btn" onclick="document.getElementById('logoInput').click()">
                                 <i class="fa-solid fa-upload"></i> Logo Yükle / Değiştir
+                            </button>
+                            <button type="button" class="admin-secondary-btn" onclick="window.closeAll(); window.showWelcomeScreen();">
+                                <i class="fa-solid fa-eye"></i> Karşılama Ekranını Gör
                             </button>
                             <button type="button" class="admin-danger-btn" id="adminRemoveLogoBtn" onclick="window.removeSiteLogo()">
                                 <i class="fa-solid fa-trash-can"></i> Logoyu Kaldır

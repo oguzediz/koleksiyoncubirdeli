@@ -37,7 +37,7 @@ export const cldThumb = (url) => cld(url, 'w_500,h_500,c_limit,q_auto,f_auto');
 export const cldBlur  = (url) => cld(url, 'w_40,q_auto,f_auto,e_blur:400');
 export const cldFull  = (url) => cld(url, 'w_1200,q_auto,f_auto');
 export const cldMini  = (url) => cld(url, 'w_100,h_100,c_fill,q_auto,f_auto');
-export const cldLogo  = (url) => cld(url, 'e_trim:18,w_320,h_320,c_limit,q_auto,f_auto');
+export const cldLogo  = (url) => cld(url, 'e_trim:18,w_480,h_480,c_limit,q_auto:best,f_auto');
 export const cldWall  = (url) => cld(url, 'w_340,h_440,c_fill,g_auto,q_auto:eco,f_auto');
 
 export const uploadImageToCloud = async (file) => {

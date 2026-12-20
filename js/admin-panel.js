@@ -223,6 +223,7 @@ export const saveAdminAppearanceSettings = async () => {
     btn.disabled = true;
     try {
         state.userChoseView = false;
+        try { sessionStorage.removeItem('kbd_view'); } catch {}
         await setDoc(doc(db, "settings", "general"), payload, { merge: true });
         showToast('Görünüm ve marka ayarları kaydedildi!');
     } catch (err) {

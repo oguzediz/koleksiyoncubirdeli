@@ -261,7 +261,10 @@ export const renderGallery = () => {
 
 export const changeView = (mode, manual = false) => {
     if (!['grid', 'list', 'masonry'].includes(mode)) return;
-    if (manual) state.userChoseView = true;
+    if (manual) {
+        state.userChoseView = true;
+        try { sessionStorage.setItem('kbd_view', mode); } catch {}
+    }
     state.viewMode = mode;
     document.querySelectorAll('.view-switch-btn').forEach(b => b.classList.remove('active'));
     document.getElementById(`v-${mode}`)?.classList.add('active');
@@ -357,7 +360,7 @@ export const openDetail = (id, updateUrl = true) => {
     if (updateUrl) {
         const url = new URL(window.location);
         url.searchParams.set('item', id);
-        history.pushState({ itemId: id }, '', url);
+        history.pushState({ kbdPage: 'archive', itemId: id }, '', url);
     }
 };
 
