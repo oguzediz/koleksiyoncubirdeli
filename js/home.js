@@ -1,6 +1,6 @@
 // === TAM EKRAN KARŞILAMA SAYFASI (ARKA PLANDA AKAN KOLEKSİYON GÖRSELLERİ) ===
-import { isSafeUrl, cldLogo, cldWall } from './firebase.js';
-import { state, escapeHtml, showToast } from './state.js';
+import { isSafeUrl, cldLogo, cldWall } from './firebase.js?v=2';
+import { state, escapeHtml, showToast } from './state.js?v=2';
 
 const CONTACT_EMAIL = 'koleksiyoncu1deli@gmail.com';
 let lastWallSignature = '';

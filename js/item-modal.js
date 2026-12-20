@@ -1,7 +1,7 @@
 // === ESER EKLEME / DÜZENLEME MODALI, KADRO, ŞABLONLAR VE LAZY EMOJİ ===
-import { auth, db, collection, addDoc, doc, setDoc, updateDoc, deleteDoc, isSafeUrl, safeUrl, cldMini, uploadImageToCloud } from './firebase.js';
-import { state, escapeHtml, showToast } from './state.js';
-import { updateSubSelect, updateSubSubSelect } from './sidebar.js';
+import { auth, db, collection, addDoc, doc, setDoc, updateDoc, deleteDoc, isSafeUrl, safeUrl, cldMini, uploadImageToCloud } from './firebase.js?v=2';
+import { state, escapeHtml, showToast } from './state.js?v=2';
+import { updateSubSelect, updateSubSubSelect } from './sidebar.js?v=2';
 
 let currentCastArray = [];
 let currentImagesArray = [];
@@ -11,7 +11,7 @@ let emojiModulePromise = null;
 
 const ensureEmojiPicker = async () => {
     if (!emojiModulePromise) {
-        emojiModulePromise = import('./emoji-picker.js').then((mod) => {
+        emojiModulePromise = import('./emoji-picker.js?v=2').then((mod) => {
             mod.initEmojiPicker();
             return mod;
         });

@@ -3,12 +3,12 @@ import {
     auth, db, collection, onSnapshot, query, orderBy, doc, setDoc,
     signInWithEmailAndPassword, onAuthStateChanged, signOut,
     isSafeUrl, cldLogo, uploadImageToCloud, ensureSortable
-} from './firebase.js';
-import { DEFAULT_SETTINGS, state, escapeHtml, debounce, showToast, mergeSettings } from './state.js';
+} from './firebase.js?v=2';
+import { DEFAULT_SETTINGS, state, escapeHtml, debounce, showToast, mergeSettings } from './state.js?v=2';
 import {
     syncGalleryNodes, renderGallery, changeView, openDetail, changeMainImg,
     checkDeepLink, attachNetflixSortable, destroyNetflixSortable, initNetflixDragScroll
-} from './gallery.js';
+} from './gallery.js?v=2';
 import {
     renderSidebar, attachSidebarSortable, destroySidebarSortables,
     selectMain, selectSub, selectSubSub, selectAll, restoreSessionNav,
@@ -16,24 +16,24 @@ import {
     hideAllFlyouts, wireFlyout, updateInCatSelect, updateSubSelect, updateSubSubSelect,
     openCatManager, renderCatMan, openEditCatModal, closeEditCatModal, saveEditCat, delCat,
     initSidebarListeners
-} from './sidebar.js';
+} from './sidebar.js?v=2';
 import {
     initWelcomeScreen, updateWelcomeLogo, updateWelcomeBackground,
     enterSiteFromWelcome, showWelcomeScreen
-} from './home.js';
+} from './home.js?v=2';
 import {
     renderTemplateTabs, saveCustomTemplate, delTemplate, loadCustomTemplate,
     handleLocalImageSelect, removeExistingImage, removePendingImage, resetFormState,
     addDynamicFieldRow, setFormType, showModule, openModal, toggleEmojiPicker,
     addCastMember, removeTempCastImg, editCast, removeCast, editItemById,
     editCurrentItem, deleteCurrentItem, saveItem
-} from './item-modal.js';
+} from './item-modal.js?v=2';
 import {
     openAdminPanel, switchAdminTab, refreshAdminDynamicViews, updateAdminLogoPreview,
     resetCategorySortOverrides, saveAdminSortSettings, saveAdminAppearanceSettings, saveWelcomeBgSettings,
     setHealthFilter, quickReassignCategory, renderAdminTemplates,
     openCatManagerFromAdmin, exportArchiveBackup, initAdminPanelListeners
-} from './admin-panel.js';
+} from './admin-panel.js?v=2';
 
 // --- GENEL AYARLARI UYGULA ---
 const applyLogoVisual = (imgEl, rawUrl, brandStackEl = null) => {

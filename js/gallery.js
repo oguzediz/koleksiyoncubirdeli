@@ -1,7 +1,7 @@
 // === GALERİ GÖRÜNÜMÜ, ARTIRIMSAL KART ÖNBELLEĞİ, NETFLIX VE DETAY PANELİ ===
-import { auth, db, doc, setDoc, isSafeUrl, safeUrl, isCloudinaryUrl, cldThumb, cldBlur, cldFull, cldMini } from './firebase.js';
-import { state, escapeHtml, getItemCreatedTime } from './state.js';
-import { sortItems } from './sorting.js';
+import { auth, db, doc, setDoc, isSafeUrl, safeUrl, isCloudinaryUrl, cldThumb, cldBlur, cldFull, cldMini } from './firebase.js?v=2';
+import { state, escapeHtml, getItemCreatedTime } from './state.js?v=2';
+import { sortItems } from './sorting.js?v=2';
 
 let galleryDOMNodes = {};
 let galleryCardSignatures = {};

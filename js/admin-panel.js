@@ -1,9 +1,9 @@
 // === 5 SEKMELİ ADMIN PANELI (SADECE GİRİŞ YAPAN YÖNETİCİ) ===
-import { auth, db, doc, setDoc, updateDoc, isSafeUrl, cldLogo } from './firebase.js';
-import { DEFAULT_SETTINGS, SORT_MODE_LABELS, state, escapeHtml, getItemCreatedTime, showToast, trShortDateFormatter } from './state.js';
-import { openCatManager } from './sidebar.js';
-import { editItemById, delTemplate } from './item-modal.js';
-import { collectArchiveImages } from './home.js';
+import { auth, db, doc, setDoc, updateDoc, isSafeUrl, cldLogo } from './firebase.js?v=2';
+import { DEFAULT_SETTINGS, SORT_MODE_LABELS, state, escapeHtml, getItemCreatedTime, showToast, trShortDateFormatter } from './state.js?v=2';
+import { openCatManager } from './sidebar.js?v=2';
+import { editItemById, delTemplate } from './item-modal.js?v=2';
+import { collectArchiveImages } from './home.js?v=2';
 
 export const updateAdminLogoPreview = () => {
     const img = document.getElementById('adminLogoPreviewImg');

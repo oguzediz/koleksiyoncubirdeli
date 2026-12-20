@@ -1,7 +1,7 @@
 // === SOL MENÜ (SIDEBAR), FLYOUT VE KATEGORİ YÖNETİMİ ===
-import { auth, db, doc, setDoc, writeBatch, isSafeUrl, safeUrl, uploadImageToCloud } from './firebase.js';
-import { state, MOBILE_BREAKPOINT, escapeHtml, showToast } from './state.js';
-import { renderGallery } from './gallery.js';
+import { auth, db, doc, setDoc, writeBatch, isSafeUrl, safeUrl, uploadImageToCloud } from './firebase.js?v=2';
+import { state, MOBILE_BREAKPOINT, escapeHtml, showToast } from './state.js?v=2';
+import { renderGallery } from './gallery.js?v=2';
 
 let sidebarSortables = [];
 

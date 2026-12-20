@@ -1,5 +1,5 @@
 // === SAF SIRALAMA MOTORU (TÜRKÇE ALFABE, ZAMAN VE 3 KARMA MOD) ===
-import { DEFAULT_SETTINGS, state, trCollator, trMonthFormatter, getItemCreatedTime } from './state.js';
+import { DEFAULT_SETTINGS, state, trCollator, trMonthFormatter, getItemCreatedTime } from './state.js?v=2';
 
 export const getEffectiveSortMode = (categoryName = null) => {
     const cfg = state.appSettings.sortConfig || DEFAULT_SETTINGS.sortConfig;
