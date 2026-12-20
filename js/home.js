@@ -5,9 +5,25 @@ import { state, escapeHtml, showToast } from './state.js';
 const CONTACT_EMAIL = 'koleksiyoncu1deli@gmail.com';
 let lastWallSignature = '';
 
-// Farklı eserlerin görsellerini sırayla harmanlar (tek bir eserin 12 fotoğrafı yan yana yığılmasın)
-const collectArchiveImages = () => {
-    const perItemLists = state.allItems
+// Seçili kaynağa (Tüm Arşiv veya Seçili Kategoriler) göre farklı eserlerin görsellerini harmanlar
+export const collectArchiveImages = (
+    mode = state.appSettings.welcomeBgMode,
+    selectedCategories = state.appSettings.welcomeBgCategories,
+    allowFallback = true
+) => {
+    let sourceItems = state.allItems;
+    if (mode === 'categories' && Array.isArray(selectedCategories) && selectedCategories.length > 0) {
+        const catSet = new Set(selectedCategories);
+        const filtered = state.allItems.filter(item => catSet.has(item.category));
+        const hasAnyImage = filtered.some(item =>
+            (Array.isArray(item.images) && item.images.some(isSafeUrl)) || isSafeUrl(item.imageUrl)
+        );
+        if (hasAnyImage || !allowFallback) {
+            sourceItems = filtered;
+        }
+    }
+
+    const perItemLists = sourceItems
         .map(item => {
             const raw = Array.isArray(item.images) && item.images.length > 0
                 ? item.images
@@ -28,6 +44,13 @@ const collectArchiveImages = () => {
             }
         }
     }
+
+    // "Arka Planı Güncelle" tetiklendiğinde görsel dizilimini tazelemek için seed kaydırması uygula
+    const seed = Number(state.appSettings.welcomeBgSeed || 0);
+    if (seed > 0 && urls.length > 1) {
+        const shift = seed % urls.length;
+        return [...urls.slice(shift), ...urls.slice(0, shift)];
+    }
     return urls;
 };
 
@@ -41,21 +64,23 @@ const buildRowTrackHtml = (sourceUrls, offset) => {
         half.push(...rotated);
     }
     const trimmedHalf = half.slice(0, targetTiles);
-    // Sonsuz döngü (-50% translate) için diziyi birebir iki kez yan yana koyuyoruz
     const doubled = [...trimmedHalf, ...trimmedHalf];
     return doubled
         .map(u => `<div class="welcome-bg-tile"><img src="${escapeHtml(cldWall(u))}" alt="" loading="eager" decoding="async"></div>`)
         .join('');
 };
 
-export const updateWelcomeBackground = () => {
+export const updateWelcomeBackground = (force = false) => {
     const stage = document.getElementById('welcomeBgStage');
     if (!stage) return;
     const urls = collectArchiveImages();
     if (urls.length === 0) return;
 
-    const sig = `${urls.length}:${urls[0]}:${urls[urls.length - 1]}`;
-    if (sig === lastWallSignature) return;
+    const modeKey = state.appSettings.welcomeBgMode || 'all';
+    const catsKey = (state.appSettings.welcomeBgCategories || []).join(',');
+    const seedKey = state.appSettings.welcomeBgSeed || 0;
+    const sig = `${modeKey}:${catsKey}:${seedKey}:${urls.length}:${urls[0]}:${urls[urls.length - 1]}`;
+    if (!force && sig === lastWallSignature) return;
     lastWallSignature = sig;
 
     const step = Math.max(1, Math.floor(urls.length / 3));

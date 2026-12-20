@@ -82,6 +82,69 @@ export const wireFlyout = (wrapEl, catId) => {
     list.addEventListener('mouseleave', scheduleHide);
 };
 
+const saveOpenSidebarLists = () => {
+    try {
+        const cont = document.getElementById('dynamicCategories');
+        if (!cont) return;
+        const openIds = Array.from(cont.querySelectorAll('.sub-category-list.open, .sub-sub-category-list.open'))
+            .map(el => el.id)
+            .filter(Boolean);
+        sessionStorage.setItem('kbd_open_lists', JSON.stringify(openIds));
+    } catch {}
+};
+
+const openListWithChevron = (listId, iconId) => {
+    const listEl = document.getElementById(listId);
+    if (!listEl) return;
+    listEl.classList.add('open');
+    document.getElementById(iconId)?.classList.add('rotated');
+};
+
+const restoreSidebarOpenAndActiveState = () => {
+    // 1. Daha önce açılmış olan tüm kategori ve alt kategori listelerini geri aç
+    try {
+        const raw = sessionStorage.getItem('kbd_open_lists');
+        if (raw) {
+            const ids = JSON.parse(raw);
+            if (Array.isArray(ids)) {
+                ids.forEach(listId => {
+                    const suffix = listId.replace(/^ss?list-/, '');
+                    openListWithChevron(listId, `toggle-${suffix}`);
+                });
+            }
+        }
+    } catch {}
+
+    // 2. Seçili aktif kategori yolunu vurgula ve üst kırılımlarının açık olduğundan emin ol
+    clearSidebarActive();
+    if (!state.currentMain || state.currentMain === 'Tümü') {
+        document.getElementById('btn-all')?.classList.add('active');
+        return;
+    }
+
+    const mCat = state.categoryTree.find(c => c.name === state.currentMain);
+    if (!mCat) {
+        document.getElementById('btn-all')?.classList.add('active');
+        return;
+    }
+
+    document.getElementById(`cbtn-${mCat.id}`)?.classList.add('active');
+    if (state.currentSub) {
+        openListWithChevron(`slist-${mCat.id}`, `toggle-${mCat.id}`);
+        const sCat = (mCat.sub || []).find(s => s.name === state.currentSub);
+        if (sCat) {
+            document.getElementById(`sbtn-${sCat.id}`)?.classList.add('active');
+            if (state.currentSubSub) {
+                openListWithChevron(`sslist-${sCat.id}`, `toggle-${sCat.id}`);
+                const ssCat = (sCat.sub || []).find(ss => ss.name === state.currentSubSub);
+                if (ssCat) {
+                    document.getElementById(`ssbtn-${ssCat.id}`)?.classList.add('active');
+                }
+            }
+        }
+    }
+};
+
 export const renderSidebar = () => {
     const cont = document.getElementById('dynamicCategories');
     if (!cont) return;
@@ -95,34 +158,24 @@ export const renderSidebar = () => {
 
         const safeName = escapeHtml(cat.name);
         const safeId = escapeHtml(cat.id);
+        const hasSub = Array.isArray(cat.sub) && cat.sub.length > 0;
         const iconHtml = isSafeUrl(cat.iconUrl)
             ? `<img src="${escapeHtml(safeUrl(cat.iconUrl))}" class="cat-icon-img" alt="">`
             : `<i class="fa-solid fa-folder"></i>`;
 
-        wrap.innerHTML = `
-            <div class="category-btn" id="cbtn-${safeId}">
-                <i class="fa-solid fa-ellipsis-vertical drag-handle"></i>
-                <span class="cat-name-click" data-action="select-main" data-mid="${safeId}">${iconHtml} <span class="cat-text-name">${safeName}</span></span>
-                ${cat.sub && cat.sub.length > 0 ? `<div class="toggle-sub" id="toggle-${safeId}" data-action="toggle-sub" data-list-id="slist-${safeId}" data-icon-id="toggle-${safeId}"><i class="fa-solid fa-chevron-down"></i></div>` : ''}
-            </div>
+        const subListHtml = hasSub ? `
             <div class="sub-category-list" id="slist-${safeId}" data-parent-id="${safeId}">
                 <div class="flyout-header">${iconHtml} <span>${safeName}</span></div>
-                ${(cat.sub || []).map(s => {
+                ${cat.sub.map(s => {
                     const safeSName = escapeHtml(s.name);
                     const safeSId = escapeHtml(s.id);
                     const subIconHtml = isSafeUrl(s.iconUrl)
                         ? `<img src="${escapeHtml(safeUrl(s.iconUrl))}" class="cat-icon-img" alt="">`
                         : `<span style="opacity:0.5;">↳</span>`;
-                    const hasSS = s.sub && s.sub.length > 0;
-                    return `
-                    <div class="sub-item-container" data-id="${safeSId}">
-                        <div class="sub-btn-wrapper" id="swrap-${safeSId}">
-                            <i class="fa-solid fa-grip-vertical sub-drag-handle"></i>
-                            <button type="button" class="sub-btn" id="sbtn-${safeSId}" data-action="select-sub" data-mid="${safeId}" data-sid="${safeSId}">${subIconHtml} <span class="cat-text-name">${safeSName}</span></button>
-                            ${hasSS ? `<div class="toggle-sub" id="toggle-${safeSId}" data-action="toggle-sub" data-list-id="sslist-${safeSId}" data-icon-id="toggle-${safeSId}"><i class="fa-solid fa-chevron-down" style="font-size:10px;"></i></div>` : ''}
-                        </div>
+                    const hasSS = Array.isArray(s.sub) && s.sub.length > 0;
+                    const subSubHtml = hasSS ? `
                         <div class="sub-sub-category-list" id="sslist-${safeSId}">
-                            ${(s.sub || []).map(ss => {
+                            ${s.sub.map(ss => {
                                 const safeSSName = escapeHtml(ss.name);
                                 const safeSSId = escapeHtml(ss.id);
                                 const ssIcon = isSafeUrl(ss.iconUrl)
@@ -130,14 +183,31 @@ export const renderSidebar = () => {
                                     : `<span style="opacity:0.3; font-size:10px;">•</span>`;
                                 return `<button type="button" class="sub-sub-btn" id="ssbtn-${safeSSId}" data-action="select-subsub" data-mid="${safeId}" data-sid="${safeSId}" data-ssid="${safeSSId}">${ssIcon} <span class="cat-text-name">${safeSSName}</span></button>`;
                             }).join('')}
+                        </div>` : '';
+                    return `
+                    <div class="sub-item-container" data-id="${safeSId}">
+                        <div class="sub-btn-wrapper" id="swrap-${safeSId}">
+                            <i class="fa-solid fa-grip-vertical sub-drag-handle"></i>
+                            <button type="button" class="sub-btn" id="sbtn-${safeSId}" data-action="select-sub" data-mid="${safeId}" data-sid="${safeSId}">${subIconHtml} <span class="cat-text-name">${safeSName}</span></button>
+                            ${hasSS ? `<div class="toggle-sub" id="toggle-${safeSId}" data-action="toggle-sub" data-list-id="sslist-${safeSId}" data-icon-id="toggle-${safeSId}"><i class="fa-solid fa-chevron-down" style="font-size:10px;"></i></div>` : ''}
                         </div>
+                        ${subSubHtml}
                     </div>`;
                 }).join('')}
-            </div>`;
+            </div>` : '';
+
+        wrap.innerHTML = `
+            <div class="category-btn" id="cbtn-${safeId}" title="${safeName}">
+                <i class="fa-solid fa-ellipsis-vertical drag-handle"></i>
+                <span class="cat-name-click" data-action="select-main" data-mid="${safeId}">${iconHtml} <span class="cat-text-name">${safeName}</span></span>
+                ${hasSub ? `<div class="toggle-sub" id="toggle-${safeId}" data-action="toggle-sub" data-list-id="slist-${safeId}" data-icon-id="toggle-${safeId}"><i class="fa-solid fa-chevron-down"></i></div>` : ''}
+            </div>
+            ${subListHtml}`;
         frag.appendChild(wrap);
-        wireFlyout(wrap, cat.id);
+        if (hasSub) wireFlyout(wrap, cat.id);
     });
     cont.appendChild(frag);
+    restoreSidebarOpenAndActiveState();
     attachSidebarSortable();
 };
 
@@ -200,11 +270,8 @@ export const selectMain = (name, id) => {
     document.getElementById('viewTitle').innerText = name;
     clearSidebarActive();
     document.getElementById(`cbtn-${id}`)?.classList.add('active');
-    const slist = document.getElementById(`slist-${id}`);
-    if (slist && !slist.classList.contains('open')) {
-        slist.classList.add('open');
-        document.getElementById(`toggle-${id}`)?.classList.add('rotated');
-    }
+    openListWithChevron(`slist-${id}`, `toggle-${id}`);
+    saveOpenSidebarLists();
     renderGallery();
     document.querySelector('.content-area')?.scrollTo({ top: 0 });
     closeMobileDrawer();
@@ -219,11 +286,9 @@ export const selectSub = (mName, sName, mId, sId) => {
     clearSidebarActive();
     document.getElementById(`cbtn-${mId}`)?.classList.add('active');
     document.getElementById(`sbtn-${sId}`)?.classList.add('active');
-    const sslist = document.getElementById(`sslist-${sId}`);
-    if (sslist && !sslist.classList.contains('open')) {
-        sslist.classList.add('open');
-        document.getElementById(`toggle-${sId}`)?.classList.add('rotated');
-    }
+    openListWithChevron(`slist-${mId}`, `toggle-${mId}`);
+    openListWithChevron(`sslist-${sId}`, `toggle-${sId}`);
+    saveOpenSidebarLists();
     renderGallery();
     document.querySelector('.content-area')?.scrollTo({ top: 0 });
     closeMobileDrawer();
@@ -239,6 +304,9 @@ export const selectSubSub = (mName, sName, ssName, mId, sId, ssId) => {
     document.getElementById(`cbtn-${mId}`)?.classList.add('active');
     document.getElementById(`sbtn-${sId}`)?.classList.add('active');
     document.getElementById(`ssbtn-${ssId}`)?.classList.add('active');
+    openListWithChevron(`slist-${mId}`, `toggle-${mId}`);
+    openListWithChevron(`sslist-${sId}`, `toggle-${sId}`);
+    saveOpenSidebarLists();
     renderGallery();
     document.querySelector('.content-area')?.scrollTo({ top: 0 });
     closeMobileDrawer();
@@ -425,6 +493,10 @@ export const saveEditCat = async () => {
                             delete overrides[oldName];
                             await setDoc(doc(db, "settings", "general"), { sortConfig: { ...state.appSettings.sortConfig, categoryOverrides: overrides } }, { merge: true });
                         }
+                        if (Array.isArray(state.appSettings.welcomeBgCategories) && state.appSettings.welcomeBgCategories.includes(oldName)) {
+                            const updatedBgCats = state.appSettings.welcomeBgCategories.map(cn => cn === oldName ? name : cn);
+                            await setDoc(doc(db, "settings", "general"), { welcomeBgCategories: updatedBgCats }, { merge: true });
+                        }
                         if (state.currentMain === oldName) state.currentMain = name;
                     };
                 }
@@ -528,6 +600,7 @@ export const initSidebarListeners = () => {
             e.stopPropagation();
             document.getElementById(toggleTarget.dataset.listId)?.classList.toggle('open');
             document.getElementById(toggleTarget.dataset.iconId)?.classList.toggle('rotated');
+            saveOpenSidebarLists();
             return;
         }
         const ssTarget = e.target.closest('[data-action="select-subsub"]');

@@ -495,14 +495,42 @@
                             <button type="button" class="admin-secondary-btn" onclick="document.getElementById('logoInput').click()">
                                 <i class="fa-solid fa-upload"></i> Logo Yükle / Değiştir
                             </button>
-                            <button type="button" class="admin-secondary-btn" onclick="window.closeAll(); window.showWelcomeScreen();">
-                                <i class="fa-solid fa-eye"></i> Karşılama Ekranını Gör
-                            </button>
                             <button type="button" class="admin-danger-btn" id="adminRemoveLogoBtn" onclick="window.removeSiteLogo()">
                                 <i class="fa-solid fa-trash-can"></i> Logoyu Kaldır
                             </button>
                             <p class="admin-hint">Ziyaretçiler logoya tıklayamaz; logo sadece buradan güncellenir.</p>
                         </div>
+                    </div>
+                </div>
+
+                <div class="admin-subbox">
+                    <div class="admin-subbox-title">
+                        <span><i class="fa-solid fa-film"></i> Karşılama Ekranı Arka Planı</span>
+                        <span id="adminWelcomeImgCount" class="admin-mini-tag">0 görsel</span>
+                    </div>
+                    <p class="admin-hint" style="margin-bottom:12px;">Yeni eser eklendiğinde görselleri arka plana otomatik dahil edilir. Gösterilecek görsel kaynağını buradan seçip güncelleyebilirsiniz.</p>
+                    <div class="admin-bg-mode-row" id="adminWelcomeBgModeGroup">
+                        <label class="bg-mode-pill selected" data-bg-mode="all">
+                            <input type="radio" name="adminWelcomeBgMode" value="all" checked>
+                            <i class="fa-solid fa-layer-group"></i>
+                            <span>Tüm Arşiv (Otomatik)</span>
+                        </label>
+                        <label class="bg-mode-pill" data-bg-mode="categories">
+                            <input type="radio" name="adminWelcomeBgMode" value="categories">
+                            <i class="fa-solid fa-filter"></i>
+                            <span>Seçili Kategoriler</span>
+                        </label>
+                    </div>
+                    <div id="adminWelcomeCategoriesWrap" class="admin-bg-cats-wrap" style="display:none;">
+                        <div id="adminWelcomeCatChips" class="admin-bg-cat-chips"></div>
+                    </div>
+                    <div class="admin-bg-actions">
+                        <button type="button" class="admin-secondary-btn" id="updateWelcomeBgBtn" onclick="window.saveWelcomeBgSettings()">
+                            <i class="fa-solid fa-arrows-rotate"></i> Arka Planı Güncelle
+                        </button>
+                        <button type="button" class="admin-secondary-btn" onclick="window.closeAll(); window.showWelcomeScreen();">
+                            <i class="fa-solid fa-eye"></i> Karşılama Ekranını Gör
+                        </button>
                     </div>
                 </div>
 

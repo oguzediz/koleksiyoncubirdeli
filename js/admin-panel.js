@@ -3,6 +3,7 @@ import { auth, db, doc, setDoc, updateDoc, isSafeUrl, cldLogo } from './firebase
 import { DEFAULT_SETTINGS, SORT_MODE_LABELS, state, escapeHtml, getItemCreatedTime, showToast, trShortDateFormatter } from './state.js';
 import { openCatManager } from './sidebar.js';
 import { editItemById, delTemplate } from './item-modal.js';
+import { collectArchiveImages } from './home.js';
 
 export const updateAdminLogoPreview = () => {
     const img = document.getElementById('adminLogoPreviewImg');
@@ -178,6 +179,64 @@ export const saveAdminSortSettings = async () => {
     }
 };
 
+const getSelectedWelcomeBgCategoriesFromUI = () =>
+    Array.from(document.querySelectorAll('#adminWelcomeCatChips .bg-cat-chip.active'))
+        .map(btn => btn.dataset.catName)
+        .filter(Boolean);
+
+const updateWelcomeBgUIState = () => {
+    const mode = document.querySelector('input[name="adminWelcomeBgMode"]:checked')?.value || 'all';
+    document.querySelectorAll('#adminWelcomeBgModeGroup .bg-mode-pill').forEach(pill => {
+        pill.classList.toggle('selected', pill.dataset.bgMode === mode);
+    });
+    const wrap = document.getElementById('adminWelcomeCategoriesWrap');
+    if (wrap) wrap.style.display = mode === 'categories' ? 'block' : 'none';
+
+    const selectedCats = getSelectedWelcomeBgCategoriesFromUI();
+    const strictImgs = collectArchiveImages(mode, selectedCats, false);
+    const countEl = document.getElementById('adminWelcomeImgCount');
+    if (countEl) {
+        if (mode === 'categories' && selectedCats.length > 0 && strictImgs.length === 0) {
+            const fallbackImgs = collectArchiveImages('all', [], true);
+            countEl.innerText = `Seçimde görsel yok · Tüm arşiv (${fallbackImgs.length}) kullanılır`;
+        } else if (mode === 'categories' && selectedCats.length === 0) {
+            const fallbackImgs = collectArchiveImages('all', [], true);
+            countEl.innerText = `Kategori seçilmedi · Tüm arşiv (${fallbackImgs.length})`;
+        } else {
+            countEl.innerText = `${strictImgs.length} aktif görsel`;
+        }
+    }
+};
+
+const renderWelcomeBgCategoryChips = () => {
+    const cont = document.getElementById('adminWelcomeCatChips');
+    if (!cont) return;
+    if (state.categoryTree.length === 0) {
+        cont.innerHTML = `<span class="admin-hint">Henüz kategori yok.</span>`;
+        return;
+    }
+    const savedSet = new Set(state.appSettings.welcomeBgCategories || []);
+    cont.innerHTML = '';
+    const frag = document.createDocumentFragment();
+    state.categoryTree.forEach(cat => {
+        const imgCount = collectArchiveImages('categories', [cat.name], false).length;
+        const btn = document.createElement('button');
+        btn.type = 'button';
+        btn.className = `bg-cat-chip${savedSet.has(cat.name) ? ' active' : ''}`;
+        btn.dataset.catName = cat.name;
+        btn.innerHTML = `<i class="fa-solid ${savedSet.has(cat.name) ? 'fa-circle-check' : 'fa-folder'}"></i><span>${escapeHtml(cat.name)}</span><span class="chip-count">(${imgCount})</span>`;
+        btn.addEventListener('click', () => {
+            const nowActive = btn.classList.toggle('active');
+            const icon = btn.querySelector('i');
+            if (icon) icon.className = `fa-solid ${nowActive ? 'fa-circle-check' : 'fa-folder'}`;
+            updateWelcomeBgUIState();
+        });
+        frag.appendChild(btn);
+    });
+    cont.appendChild(frag);
+    updateWelcomeBgUIState();
+};
+
 const updateViewChoiceVisuals = () => {
     const chosen = document.querySelector('input[name="adminDefaultView"]:checked')?.value || 'grid';
     document.querySelectorAll('#adminDefaultViewGroup .view-choice-card').forEach(card => {
@@ -202,13 +261,47 @@ const populateAdminAppearanceTab = () => {
     document.getElementById('adminAnnouncementEnabled').checked = Boolean(state.appSettings.announcementEnabled);
     document.getElementById('adminAnnouncementText').value = state.appSettings.announcementText || '';
 
+    const bgMode = state.appSettings.welcomeBgMode === 'categories' ? 'categories' : 'all';
+    const bgRadio = document.querySelector(`input[name="adminWelcomeBgMode"][value="${bgMode}"]`);
+    if (bgRadio) bgRadio.checked = true;
+    renderWelcomeBgCategoryChips();
+
     updateViewChoiceVisuals();
     updateAdminLogoPreview();
+};
+
+export const saveWelcomeBgSettings = async () => {
+    if (!auth.currentUser) return;
+    const btn = document.getElementById('updateWelcomeBgBtn');
+    const welcomeBgMode = document.querySelector('input[name="adminWelcomeBgMode"]:checked')?.value === 'categories' ? 'categories' : 'all';
+    const welcomeBgCategories = getSelectedWelcomeBgCategoriesFromUI();
+    if (welcomeBgMode === 'categories' && welcomeBgCategories.length === 0) {
+        showToast('Lütfen en az bir kategori seçin veya "Tüm Arşiv" seçeneğini kullanın.', true);
+        return;
+    }
+    const welcomeBgSeed = Date.now();
+    if (btn) btn.disabled = true;
+    try {
+        await setDoc(doc(db, "settings", "general"), {
+            welcomeBgMode,
+            welcomeBgCategories,
+            welcomeBgSeed
+        }, { merge: true });
+        const count = collectArchiveImages(welcomeBgMode, welcomeBgCategories, true).length;
+        showToast(`Karşılama arka planı güncellendi (${count} görsel).`);
+    } catch (err) {
+        console.error(err);
+        showToast('Arka plan ayarları güncellenemedi.', true);
+    } finally {
+        if (btn) btn.disabled = false;
+    }
 };
 
 export const saveAdminAppearanceSettings = async () => {
     if (!auth.currentUser) return;
     const btn = document.getElementById('saveAppearanceBtn');
+    const welcomeBgMode = document.querySelector('input[name="adminWelcomeBgMode"]:checked')?.value === 'categories' ? 'categories' : 'all';
+    const welcomeBgCategories = getSelectedWelcomeBgCategoriesFromUI();
     const payload = {
         defaultView: document.querySelector('input[name="adminDefaultView"]:checked')?.value || 'grid',
         showCategoryTag: Boolean(document.getElementById('adminShowCategoryTag').checked),
@@ -217,7 +310,9 @@ export const saveAdminAppearanceSettings = async () => {
         siteTitle: document.getElementById('adminSiteTitle').value.trim() || DEFAULT_SETTINGS.siteTitle,
         footerText: document.getElementById('adminFooterText').value.trim() || DEFAULT_SETTINGS.footerText,
         announcementEnabled: Boolean(document.getElementById('adminAnnouncementEnabled').checked),
-        announcementText: document.getElementById('adminAnnouncementText').value.trim()
+        announcementText: document.getElementById('adminAnnouncementText').value.trim(),
+        welcomeBgMode: (welcomeBgMode === 'categories' && welcomeBgCategories.length === 0) ? 'all' : welcomeBgMode,
+        welcomeBgCategories
     };
 
     btn.disabled = true;
@@ -507,6 +602,7 @@ export const exportArchiveBackup = () => {
 
 export const refreshAdminDynamicViews = () => {
     renderAdminCategoryOverrides();
+    renderWelcomeBgCategoryChips();
     renderAdminHealthTab();
     renderAdminStructureTab();
 };
@@ -546,4 +642,5 @@ export const initAdminPanelListeners = () => {
     document.getElementById('adminGroupBy')?.addEventListener('change', updateAdminSortSummary);
     document.querySelectorAll('input[name="adminDefaultView"]').forEach(r => r.addEventListener('change', updateViewChoiceVisuals));
     document.getElementById('adminShowNewBadge')?.addEventListener('change', updateViewChoiceVisuals);
+    document.querySelectorAll('input[name="adminWelcomeBgMode"]').forEach(r => r.addEventListener('change', updateWelcomeBgUIState));
 };

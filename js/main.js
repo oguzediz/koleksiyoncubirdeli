@@ -30,7 +30,7 @@ import {
 } from './item-modal.js';
 import {
     openAdminPanel, switchAdminTab, refreshAdminDynamicViews, updateAdminLogoPreview,
-    resetCategorySortOverrides, saveAdminSortSettings, saveAdminAppearanceSettings,
+    resetCategorySortOverrides, saveAdminSortSettings, saveAdminAppearanceSettings, saveWelcomeBgSettings,
     setHealthFilter, quickReassignCategory, renderAdminTemplates,
     openCatManagerFromAdmin, exportArchiveBackup, initAdminPanelListeners
 } from './admin-panel.js';
@@ -110,6 +110,7 @@ const applyGeneralSettings = () => {
     syncGalleryNodes();
     renderGallery();
     updateWelcomeLogo();
+    updateWelcomeBackground();
 
     if (document.getElementById('adminModal')?.classList.contains('show')) {
         updateAdminLogoPreview();
@@ -342,6 +343,7 @@ Object.assign(window, {
     resetCategorySortOverrides,
     saveAdminSortSettings,
     saveAdminAppearanceSettings,
+    saveWelcomeBgSettings,
     setHealthFilter,
     quickReassignCategory,
     openCatManagerFromAdmin,

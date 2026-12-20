@@ -181,6 +181,8 @@ body.is-admin #logoPlaceholder:hover { border-color: var(--text-muted); color: w
 
 .sub-category-list { padding-left: 30px; display: none; margin: 5px 0 15px 0; border-left: 1px solid var(--border-color); }
 .sub-category-list.open { display: block; }
+.sub-category-list:empty,
+.sub-sub-category-list:empty { display: none !important; margin: 0 !important; }
 .sub-item-container { margin-bottom: 2px; }
 .sub-btn-wrapper { display: flex; align-items: center; }
 .sub-drag-handle { color: #4a4038; cursor: grab; padding: 8px 10px 8px 0; font-size: 12px; }

@@ -390,6 +390,51 @@
 .admin-logo-actions { display: flex; flex-wrap: wrap; gap: 10px; align-items: center; flex: 1; min-width: 200px; }
 .admin-logo-actions .admin-hint { width: 100%; }
 
+/* Karşılama Ekranı Arka Plan Seçici */
+.admin-bg-mode-row { display: grid; grid-template-columns: repeat(2, 1fr); gap: 10px; margin-bottom: 12px; }
+.bg-mode-pill {
+    position: relative;
+    display: flex;
+    align-items: center;
+    justify-content: center;
+    gap: 8px;
+    padding: 11px 14px;
+    border-radius: 11px;
+    background: var(--bg-color);
+    border: 1px solid var(--border-color);
+    color: var(--text-muted);
+    font-size: 13px;
+    font-weight: 600;
+    cursor: pointer;
+    transition: 0.2s;
+}
+.bg-mode-pill input { position: absolute; opacity: 0; pointer-events: none; }
+.bg-mode-pill:hover { border-color: rgba(var(--accent-rgb), 0.5); color: var(--text-main); }
+.bg-mode-pill.selected { border-color: var(--accent-color); background: rgba(var(--accent-rgb), 0.14); color: var(--accent-color); }
+.admin-bg-cats-wrap { margin-bottom: 12px; padding: 12px; border-radius: 11px; background: var(--bg-color); border: 1px solid var(--border-color); }
+.admin-bg-cat-chips { display: flex; flex-wrap: wrap; gap: 8px; }
+.bg-cat-chip {
+    display: inline-flex;
+    align-items: center;
+    gap: 7px;
+    padding: 7px 12px;
+    border-radius: 999px;
+    background: var(--sidebar-bg);
+    border: 1px solid var(--border-color);
+    color: var(--text-muted);
+    font-size: 12.5px;
+    font-weight: 600;
+    cursor: pointer;
+    transition: 0.18s ease;
+}
+.bg-cat-chip:hover { border-color: rgba(var(--accent-rgb), 0.5); color: var(--text-main); }
+.bg-cat-chip.active { border-color: var(--accent-color); background: rgba(var(--accent-rgb), 0.16); color: var(--accent-color); }
+.bg-cat-chip .chip-count { font-family: var(--font-mono); font-size: 10.5px; opacity: 0.85; }
+.admin-bg-actions { display: flex; flex-wrap: wrap; gap: 10px; margin-top: 6px; }
+@media (max-width: 520px) {
+    .admin-bg-mode-row { grid-template-columns: 1fr; }
+}
+
 /* Arşiv Sağlığı & KPI (2x2 ferah yerleşim — metinler kesilmez) */
 .admin-kpi-grid { display: grid; grid-template-columns: repeat(2, 1fr); gap: 12px; margin-bottom: 16px; }
 .admin-kpi-card { background: var(--sidebar-bg); border: 1px solid var(--border-color); border-radius: 13px; padding: 15px; display: flex; flex-direction: column; gap: 4px; min-width: 0; }

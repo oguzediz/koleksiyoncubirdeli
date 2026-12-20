@@ -11,6 +11,9 @@ export const DEFAULT_SETTINGS = {
     showNewBadge: false,
     newBadgeDays: 7,
     showCategoryTag: false,
+    welcomeBgMode: 'all', // 'all' | 'categories'
+    welcomeBgCategories: [],
+    welcomeBgSeed: 0,
     sortConfig: {
         mode: 'newest', // 'newest' | 'oldest' | 'az' | 'za' | 'hybrid_recent_az' | 'hybrid_grouped_az'
         hybridType: 'count', // 'count' | 'days'
@@ -108,6 +111,9 @@ export const mergeSettings = (raw = {}) => {
         ...DEFAULT_SETTINGS,
         ...raw,
         newBadgeDays: Math.max(1, Number(raw.newBadgeDays ?? DEFAULT_SETTINGS.newBadgeDays) || 7),
+        welcomeBgMode: raw.welcomeBgMode === 'categories' ? 'categories' : 'all',
+        welcomeBgCategories: Array.isArray(raw.welcomeBgCategories) ? raw.welcomeBgCategories : [],
+        welcomeBgSeed: Number(raw.welcomeBgSeed || 0),
         sortConfig: {
             ...DEFAULT_SETTINGS.sortConfig,
             ...rawSort,
